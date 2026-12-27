@@ -2817,6 +2817,7 @@ body.page-leaving .site-header {
   .majestic-tabs-grid {
     grid-template-columns: 1fr;
     gap: 0;
+    overflow-anchor: none;
   }
 
   .majestic-tab {
@@ -2852,6 +2853,7 @@ body.page-leaving .site-header {
   .majestic-tabs-grid > .portfolio-drawer {
     grid-column: 1 / -1;
     z-index: 1;
+    overflow-anchor: none;
   }
 
   .portfolio-drawer-inner {

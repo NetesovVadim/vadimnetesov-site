@@ -1012,6 +1012,11 @@
     return Math.round(Math.max(isMob ? 460 : 420, Math.min(isMob ? 1180 : 1100, base + (safeH / pxPerSec) * 1000)));
   }
 
+  function computeMobilePortfolioOpenDuration(heightPx) {
+    const safeH = Math.max(0, heightPx);
+    return Math.round(Math.max(480, Math.min(1180, 340 + (safeH / 820) * 1000)));
+  }
+
   function snapshotCardPoses(gridEl, cardSelector) {
     if (!gridEl) return [];
     const cards = gridEl.querySelectorAll(cardSelector);
@@ -1270,6 +1275,10 @@
     ]);
   }
 
+  function waitNextPaintFrame() {
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }
+
   function disconnectPortfolioBatchObserver() {
     if (portfolioBatchObserver) {
       portfolioBatchObserver.disconnect();
@@ -1467,7 +1476,7 @@
         return;
       }
       const invokePump = () => {
-        if (backgroundOnly && (activeFolderWarmingCount > 0 || isAnyDrawerAnimating() || isBodyScrollLocked)) {
+        if (isAnyDrawerAnimating() || isBodyScrollLocked || (backgroundOnly && activeFolderWarmingCount > 0)) {
           setTimeout(scheduleNext, 180);
           return;
         }
@@ -1489,7 +1498,7 @@
         scheduleNext();
         return;
       }
-      if (backgroundOnly && (activeFolderWarmingCount > 0 || isAnyDrawerAnimating() || isBodyScrollLocked)) {
+      if (isAnyDrawerAnimating() || isBodyScrollLocked || (backgroundOnly && activeFolderWarmingCount > 0)) {
         setTimeout(scheduleNext, 180);
         return;
       }
@@ -1517,6 +1526,7 @@
 
   function prewarmFolderThumbs(folderId, urgent = false) {
     if (!folderId || (!urgent && prewarmedFolders.has(folderId))) return;
+    if (isMobileViewport() && isAnyDrawerAnimating()) return;
     prewarmedFolders.add(folderId);
     ensurePortfolioIndexes();
     const items = itemsByFolderMap.get(folderId) || [];
@@ -1730,6 +1740,7 @@
 
     const H = portfolioDrawer.offsetHeight;
     if (H <= 1 || !canUseWaapi(portfolioDrawerMask)) {
+      isPortfolioAnimating = false;
       portfolioDrawer.classList.remove('is-animating');
       portfolioDrawer.classList.add('is-settled');
       spotlightRectsDirty = true;
@@ -1744,22 +1755,25 @@
       initialPose.startOpacity >= 0.99 &&
       customCardPoses.every((p) => p.opacity >= 0.99 && p.transform === 'translate3d(0, 0px, 0)')
     ) {
+      isPortfolioAnimating = false;
       portfolioDrawer.classList.remove('is-animating');
       portfolioDrawer.classList.add('is-settled');
       spotlightRectsDirty = true;
       return;
     }
 
-    const { rows } = hasCustomStart
+    const { rows } = hasCustomStart || isMob
       ? { rows: [] }
       : collectVisualRows(portfolioGrid, '.case-card');
-    const plan = computeRowStaggerPlan(H, rows.length, isMob, false);
+    const plan = isMob ? null : computeRowStaggerPlan(H, rows.length, false, false);
+    const baseDrawerDur = isMob ? computeMobilePortfolioOpenDuration(H) : plan.drawerDur;
+    const mobileSlidePx = 14;
 
     const startMaskY = hasCustomStart ? initialPose.startMaskY : -H;
-    const startInnerY = hasCustomStart ? initialPose.startInnerY : H;
-    const startOpacity = hasCustomStart ? initialPose.startOpacity : 1;
+    const startInnerY = hasCustomStart ? initialPose.startInnerY : (isMob ? H - mobileSlidePx : H);
+    const startOpacity = hasCustomStart ? initialPose.startOpacity : (isMob ? 0 : 1);
     const remainRatio = Math.max(0.24, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
-    const drawerDur = hasCustomStart ? Math.round(plan.drawerDur * remainRatio) : plan.drawerDur;
+    const drawerDur = hasCustomStart ? Math.round(baseDrawerDur * remainRatio) : baseDrawerDur;
     const belowEls = getElementsBelowPortfolioDrawer();
     activePortfolioBelowEls = belowEls;
     isPortfolioAnimating = true;
@@ -1777,7 +1791,9 @@
 
     const readyPromise = hasCustomStart
       ? Promise.resolve()
-      : waitBriefTopDecode(portfolioGrid, isMob ? 6 : 8, isMob ? 42 : 36);
+      : isMob
+        ? waitBriefTopDecode(portfolioGrid, 36, 140).then(waitNextPaintFrame)
+        : waitBriefTopDecode(portfolioGrid, 8, 36);
 
     readyPromise.then(() => {
       if (token !== folderSwitchToken || activeFolderId === null) return;
@@ -1803,11 +1819,11 @@
         )
       );
 
-      if (hasCustomStart && startOpacity < 0.999) {
+      if (startOpacity < 0.999) {
         anims.push(
           portfolioDrawerInner.animate(
             [{ opacity: startOpacity }, { opacity: 1 }],
-            { duration: Math.round(drawerDur * 0.72), easing: DRAWER_EASE_OPEN, fill: 'forwards' }
+            { duration: Math.round(drawerDur * (isMob ? 0.78 : 0.72)), easing: DRAWER_EASE_OPEN, fill: 'forwards' }
           )
         );
       }
@@ -1828,9 +1844,9 @@
         );
       }
 
-      const lastRowAnim = !hasCustomStart ? animateRowsStaggerIn(rows, plan, isMob, anims) : null;
-      const totalDuration = !hasCustomStart ? Math.max(drawerDur, plan.lastRowEnd) : drawerDur;
-      const finishAnim = !hasCustomStart && lastRowAnim && plan.lastRowEnd > drawerDur ? lastRowAnim : maskAnim;
+      const lastRowAnim = !hasCustomStart && !isMob ? animateRowsStaggerIn(rows, plan, false, anims) : null;
+      const totalDuration = !hasCustomStart && !isMob ? Math.max(drawerDur, plan.lastRowEnd) : drawerDur;
+      const finishAnim = !hasCustomStart && !isMob && lastRowAnim && plan.lastRowEnd > drawerDur ? lastRowAnim : maskAnim;
 
       // Clear temporary inline pose while WAAPI holds the composited keyframes
       portfolioDrawerMask.style.transform = '';
@@ -1858,6 +1874,9 @@
         if (activeFolderId !== null) {
           portfolioDrawer.classList.add('is-settled');
           spotlightRectsDirty = true;
+          if (isMob && !prewarmedFolders.has(activeFolderId)) {
+            prewarmFolderThumbs(activeFolderId, false);
+          }
         }
       };
     });
@@ -1880,12 +1899,14 @@
       ? Math.max(0, (curMinH || rawOldH) + (curMinH ? curBelowY : curMaskY))
       : rawOldH;
     const shouldSnapshotCards =
-      wasAnimating && (activeFolderId === folderId || (activeFolderId === null && curRenderedFolderId === folderId));
+      !isMob &&
+      wasAnimating &&
+      (activeFolderId === folderId || (activeFolderId === null && curRenderedFolderId === folderId));
     const curCardPoses = shouldSnapshotCards ? snapshotCardPoses(portfolioGrid, '.case-card') : [];
 
     // Clicking the currently open tab smoothly closes it via 100% GPU compositor animation
     if (activeFolderId === folderId) {
-      const closingRows = wasAnimating ? [] : collectVisualRows(portfolioGrid, '.case-card').rows;
+      const closingRows = isMob || wasAnimating ? [] : collectVisualRows(portfolioGrid, '.case-card').rows;
       disconnectPortfolioBatchObserver();
       cancelPortfolioAnimations(false);
 
@@ -1920,7 +1941,7 @@
         spotlightRectsDirty = true;
       };
 
-      if (H <= 1 || !canUseWaapi(portfolioDrawerMask)) {
+      if (H <= 1 || !canUseWaapi(portfolioDrawerMask) || (isMob && wasAnimating && curMaskY <= -H + 0.5 && curOpacity <= 0.02)) {
         finalizeClose();
         return;
       }
@@ -1992,12 +2013,18 @@
     }
 
     const wasClosed = activeFolderId === null;
+    const preCancelTargetTabTop =
+      isMob && wasAnimating && !wasClosed
+        ? foldersGrid?.querySelector(`.majestic-tab[data-folder-id="${folderId}"]`)?.getBoundingClientRect().top ?? null
+        : null;
     if (wasAnimating) {
       cancelPortfolioAnimations(false);
     }
 
     activeFolderId = folderId;
-    prewarmFolderThumbs(folderId, true);
+    if (!isMob) {
+      prewarmFolderThumbs(folderId, true);
+    }
     updateFolderActiveStates();
 
     if (wasClosed) {
@@ -2052,10 +2079,16 @@
       activePortfolioAnims = [];
       clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, activePortfolioBelowEls);
       activePortfolioBelowEls = [];
+      isPortfolioAnimating = false;
 
       if (isMob) {
         const targetTab = foldersGrid?.querySelector(`.majestic-tab[data-folder-id="${folderId}"]`);
-        const tabTopBefore = targetTab ? targetTab.getBoundingClientRect().top : 0;
+        const tabTopBefore =
+          preCancelTargetTabTop !== null && Number.isFinite(preCancelTargetTabTop)
+            ? preCancelTargetTabTop
+            : targetTab
+              ? targetTab.getBoundingClientRect().top
+              : 0;
         portfolioDrawer.classList.remove('is-open', 'is-animating', 'is-settled');
         if (targetTab) {
           targetTab.insertAdjacentElement('afterend', portfolioDrawer);
@@ -2242,6 +2275,8 @@
   });
 
   function handleTabIntentPrewarm(e) {
+    if (isMobileViewport() || isAnyDrawerAnimating() || isBodyScrollLocked) return;
+    if (e.type === 'pointerenter' && e.pointerType && e.pointerType !== 'mouse') return;
     const btn = e.target.closest?.('.majestic-tab');
     const folderId = btn?.dataset?.folderId;
     if (!folderId || prewarmedFolders.has(folderId)) return;
@@ -4736,7 +4771,7 @@
     if (isConstrainedNetwork()) return;
     ensurePortfolioIndexes();
     const queue = [];
-    const perFolderFirstBatch = 8;
+    const perFolderFirstBatch = isMobileViewport() ? 10 : 8;
     const buckets = PORTFOLIO_FOLDERS.map((folder) => itemsByFolderMap.get(folder.id) || []);
 
     // Pass 1: warm top visible rows of EVERY folder first (round-robin across tabs)
@@ -4768,6 +4803,17 @@
     const imgs = Array.from(
       document.querySelectorAll('.majestic-tab-art, #reviews-grid .reviewer-avatar img')
     );
+    if (isMobileViewport()) {
+      if (isAnyDrawerAnimating() || isBodyScrollLocked) {
+        runWhenScrollIdle(prewarmVisibleImages, 220);
+        return;
+      }
+      for (let i = 0; i < imgs.length; i++) {
+        if (imgs[i].loading === 'lazy') imgs[i].loading = 'eager';
+      }
+      prewarmAllPortfolioThumbs();
+      return;
+    }
     let idx = 0;
     function decodeNext() {
       runWhenScrollIdle(() => {
