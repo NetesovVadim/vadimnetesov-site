@@ -198,6 +198,16 @@
       imageUrl: "./portfolio/previews/danil1-dum.jpg"
     },
     {
+      id: "previews-upload-1798361635704-g86w",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "Артём Ериден2",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/arte-m-eriden2.jpg"
+    },
+    {
       id: "previews-upload-1797754608778-uaoo",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -208,16 +218,6 @@
       imageUrl: "./portfolio/previews/bez-anteny.jpg"
     },
     {
-      id: "previews-upload-1797754599751-7obi",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "Колда копия",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/kolda-kopiya.jpg"
-    },
-    {
       id: "previews-upload-1797754580146-m687",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -226,6 +226,16 @@
       badge: "16:9",
       format: "16:9",
       imageUrl: "./portfolio/previews/pozhiratel-svagi-15.jpg"
+    },
+    {
+      id: "previews-upload-1797754599751-7obi",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "Колда копия",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/kolda-kopiya.jpg"
     },
     {
       id: "previews-upload-1797754621188-rmfc",
@@ -246,16 +256,6 @@
       badge: "16:9",
       format: "16:9",
       imageUrl: "./portfolio/previews/ytcorzon18-1.jpg"
-    },
-    {
-      id: "previews-upload-1797754626736-v9py",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "КИВИ5",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/kivi5.jpg"
     },
     {
       id: "previews-upload-1797754093437-ff51",
@@ -288,6 +288,26 @@
       imageUrl: "./portfolio/previews/pamich7.jpg"
     },
     {
+      id: "previews-upload-1797754626736-v9py",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "КИВИ5",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/kivi5.jpg"
+    },
+    {
+      id: "previews-upload-1797753644833-wo47",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "пожиратель сваги 13",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/pozhiratel-svagi-13.jpg"
+    },
+    {
       id: "previews-upload-1797753534398-xha0",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -296,16 +316,6 @@
       badge: "16:9",
       format: "16:9",
       imageUrl: "./portfolio/previews/blackspal6.jpg"
-    },
-    {
-      id: "previews-upload-1797753534614-u3c1",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "avitopozitiv11",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/avitopozitiv11.jpg"
     },
     {
       id: "prev-real-12",
@@ -333,6 +343,16 @@
       imageUrl: "./portfolio/previews/karakulya1.jpg"
     },
     {
+      id: "previews-upload-1797753776217-0si5",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "avitopozitiv9",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/avitopozitiv9.jpg"
+    },
+    {
       id: "prev-real-10",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -346,16 +366,6 @@
         "Интеграция портретов ведущих в единое освещение",
         "Контрастная двухцветная типографика"
       ]
-    },
-    {
-      id: "previews-upload-1797753645166-43rl",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "апс",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/aps.jpg"
     },
     {
       id: "previews-upload-1797753534507-vat2",
@@ -378,6 +388,16 @@
       imageUrl: "./portfolio/previews/blackspal5.jpg"
     },
     {
+      id: "previews-upload-1797753534614-u3c1",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "avitopozitiv11",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/avitopozitiv11.jpg"
+    },
+    {
       id: "previews-upload-1797753644724-m033",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -386,16 +406,6 @@
       badge: "16:9",
       format: "16:9",
       imageUrl: "./portfolio/previews/valha2-1.jpg"
-    },
-    {
-      id: "previews-upload-1797753644833-wo47",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "пожиратель сваги 13",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/pozhiratel-svagi-13.jpg"
     },
     {
       id: "previews-upload-1797753776360-hr81",
@@ -418,6 +428,16 @@
       imageUrl: "./portfolio/previews/kirill2.jpg"
     },
     {
+      id: "previews-upload-1797753645166-43rl",
+      folderId: "previews",
+      folderLabel: "ПРЕВЬЮ",
+      year: "2026",
+      title: "апс",
+      badge: "16:9",
+      format: "16:9",
+      imageUrl: "./portfolio/previews/aps.jpg"
+    },
+    {
       id: "previews-upload-1797754347460-9vbi",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -428,16 +448,6 @@
       imageUrl: "./portfolio/previews/chiftei-n4201-mir-tankov1.jpg"
     },
     {
-      id: "previews-upload-1797753776217-0si5",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "avitopozitiv9",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/avitopozitiv9.jpg"
-    },
-    {
       id: "previews-upload-1797754397071-o29m",
       folderId: "previews",
       folderLabel: "ПРЕВЬЮ",
@@ -446,16 +456,6 @@
       badge: "16:9",
       format: "16:9",
       imageUrl: "./portfolio/previews/avitovladimir1-1.jpg"
-    },
-    {
-      id: "previews-upload-1797754347574-nd45",
-      folderId: "previews",
-      folderLabel: "ПРЕВЬЮ",
-      year: "2026",
-      title: "варзон 2026",
-      badge: "16:9",
-      format: "16:9",
-      imageUrl: "./portfolio/previews/varzon-2026.jpg"
     },
     {
       id: "previews-upload-1797754347681-d8g8",
@@ -903,9 +903,36 @@
     }
   }
 
+  let itemsByFolderMap = new Map();
+  let itemByIdMap = new Map();
+  let indexedItemsLength = -1;
+
+  function rebuildPortfolioIndexes() {
+    itemsByFolderMap = new Map();
+    itemByIdMap = new Map();
+    for (let i = 0; i < PORTFOLIO_ITEMS.length; i++) {
+      const item = PORTFOLIO_ITEMS[i];
+      itemByIdMap.set(item.id, item);
+      let bucket = itemsByFolderMap.get(item.folderId);
+      if (!bucket) {
+        bucket = [];
+        itemsByFolderMap.set(item.folderId, bucket);
+      }
+      bucket.push(item);
+    }
+    indexedItemsLength = PORTFOLIO_ITEMS.length;
+  }
+
+  function ensurePortfolioIndexes() {
+    if (indexedItemsLength !== PORTFOLIO_ITEMS.length) {
+      rebuildPortfolioIndexes();
+    }
+  }
+
   function getVisibleItems() {
     if (!activeFolderId) return [];
-    return PORTFOLIO_ITEMS.filter((item) => item.folderId === activeFolderId);
+    ensurePortfolioIndexes();
+    return itemsByFolderMap.get(activeFolderId) || [];
   }
 
   function escapeFolderHtml(str) {
@@ -918,7 +945,7 @@
 
   function syncPortfolioDrawerPosition() {
     if (!portfolioDrawer || !foldersGrid) return;
-    if (window.innerWidth <= 820 && activeFolderId) {
+    if (isMobileViewport() && activeFolderId) {
       const activeTab = foldersGrid.querySelector(`.majestic-tab[data-folder-id="${activeFolderId}"]`);
       if (activeTab && portfolioDrawer.previousElementSibling !== activeTab) {
         const wasOpen = portfolioDrawer.classList.contains('is-open');
@@ -933,13 +960,14 @@
       }
       return;
     }
-    if (window.innerWidth > 820 && portfolioDrawer.parentElement === foldersGrid) {
+    if (!isMobileViewport() && portfolioDrawer.parentElement === foldersGrid) {
       foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
     }
   }
 
   function renderFolders() {
     if (!foldersGrid) return;
+    rebuildPortfolioIndexes();
     if (portfolioDrawer && portfolioDrawer.parentElement === foldersGrid) {
       foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
     }
@@ -956,7 +984,7 @@
           aria-expanded="${isActive}"
           data-folder-id="${folder.id}"
         >
-          <img src="${toPortfolioThumbUrl(folder.tabThumb)}" alt="" class="majestic-tab-art" aria-hidden="true" draggable="false" decoding="async" fetchpriority="low" />
+          <img src="${toPortfolioThumbUrl(folder.tabThumb)}" alt="" class="majestic-tab-art" aria-hidden="true" draggable="false" loading="lazy" decoding="async" fetchpriority="low" />
           <div class="majestic-tab-body">
             <div class="majestic-tab-title">${escapeFolderHtml(folder.name)}</div>
             <div class="majestic-tab-sub">${escapeFolderHtml(folder.subtitle)}</div>
@@ -979,6 +1007,16 @@
   }
 
   const prewarmedThumbUrls = new Set();
+  const prewarmedFolders = new Set();
+  let tabHoverPrewarmTimer = null;
+
+  function isConstrainedNetwork() {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!conn) return false;
+    if (conn.saveData) return true;
+    const type = conn.effectiveType;
+    return type === 'slow-2g' || type === '2g';
+  }
 
   function toPortfolioThumbUrl(url) {
     if (typeof url === 'string' && url.startsWith('./portfolio/')) {
@@ -1002,15 +1040,66 @@
     return true;
   }
 
-  function prewarmFolderThumbs(folderId) {
-    if (!folderId) return;
-    PORTFOLIO_ITEMS.forEach((item) => {
-      if (item.folderId !== folderId) return;
-      if (item.imageUrl) prewarmThumbUrl(item.imageUrl);
-      if (Array.isArray(item.albumSlides)) {
-        item.albumSlides.slice(1, 5).forEach(prewarmThumbUrl);
+  function prewarmThumbQueue(urls, concurrency) {
+    let qIdx = 0;
+    let activeWorkers = 0;
+    function scheduleNext() {
+      if (document.hidden) {
+        const onVis = () => {
+          if (!document.hidden) {
+            document.removeEventListener('visibilitychange', onVis);
+            pump();
+          }
+        };
+        document.addEventListener('visibilitychange', onVis);
+        return;
       }
-    });
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(pump, { timeout: 600 });
+      } else {
+        setTimeout(pump, isMobileViewport() ? 64 : 36);
+      }
+    }
+    function pump() {
+      if (document.hidden) {
+        scheduleNext();
+        return;
+      }
+      while (qIdx < urls.length) {
+        const url = urls[qIdx++];
+        if (prewarmThumbUrl(url, scheduleNext)) return;
+      }
+      activeWorkers = Math.max(0, activeWorkers - 1);
+    }
+    for (let i = 0; i < concurrency; i++) {
+      activeWorkers++;
+      pump();
+    }
+  }
+
+  function prewarmFolderThumbs(folderId) {
+    if (!folderId || prewarmedFolders.has(folderId)) return;
+    prewarmedFolders.add(folderId);
+    ensurePortfolioIndexes();
+    const items = itemsByFolderMap.get(folderId) || [];
+    if (!items.length) return;
+    const immediateCount = isMobileViewport() ? 6 : 8;
+    const deferred = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (i < immediateCount) {
+        if (item.imageUrl) prewarmThumbUrl(item.imageUrl);
+      } else {
+        if (item.imageUrl) deferred.push(item.imageUrl);
+      }
+      if (Array.isArray(item.albumSlides)) {
+        const extra = item.albumSlides.slice(1, 5);
+        for (let j = 0; j < extra.length; j++) deferred.push(extra[j]);
+      }
+    }
+    if (deferred.length && !isConstrainedNetwork()) {
+      prewarmThumbQueue(deferred, isMobileViewport() ? 2 : 3);
+    }
   }
 
   function buildPortfolioCardHTML(item, idx, gridCols) {
@@ -1068,22 +1157,36 @@
     avatars: 4
   };
 
-  function balanceMobilePortfolioLastRow() {
+  function balanceMobilePortfolioLastRow(isFreshRender) {
     if (!portfolioGrid) return;
-    portfolioGrid.querySelectorAll('.portfolio-mobile-tail-row').forEach((row) => {
-      while (row.firstChild) {
-        portfolioGrid.insertBefore(row.firstChild, row);
+    const cols = MOBILE_PORTFOLIO_COLUMNS[activeFolderId] ?? 3;
+    if (!isFreshRender) {
+      portfolioGrid.querySelectorAll('.portfolio-mobile-tail-row').forEach((row) => {
+        while (row.firstChild) {
+          portfolioGrid.insertBefore(row.firstChild, row);
+        }
+        row.remove();
+      });
+    }
+
+    if (cols <= 1) {
+      if (!isFreshRender) {
+        portfolioGrid.querySelectorAll('.case-card').forEach((card) => {
+          card.style.removeProperty('--mobile-bal-w');
+          card.style.removeProperty('--mobile-bal-g');
+        });
       }
-      row.remove();
-    });
+      return;
+    }
 
     const cards = Array.from(portfolioGrid.querySelectorAll('.case-card'));
-    cards.forEach((card) => {
-      card.style.removeProperty('--mobile-bal-w');
-      card.style.removeProperty('--mobile-bal-g');
-    });
-    const cols = MOBILE_PORTFOLIO_COLUMNS[activeFolderId] ?? 3;
-    if (cols <= 1 || cards.length === 0) return;
+    if (!isFreshRender) {
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].style.removeProperty('--mobile-bal-w');
+        cards[i].style.removeProperty('--mobile-bal-g');
+      }
+    }
+    if (cards.length === 0) return;
     const rem = cards.length % cols;
     if (rem === 0) return;
 
@@ -1115,6 +1218,7 @@
   function renderPortfolioItems() {
     if (!portfolioGrid) return;
     disconnectPortfolioBatchObserver();
+    rebuildPortfolioIndexes();
 
     const items = getVisibleItems();
     const activeFolder = activeFolderId ? FOLDER_MAP[activeFolderId] : null;
@@ -1130,7 +1234,7 @@
       portfolioGrid.innerHTML = items
         .map((item, idx) => buildPortfolioCardHTML(item, idx, gridCols))
         .join('');
-      balanceMobilePortfolioLastRow();
+      balanceMobilePortfolioLastRow(true);
       bindSpotlightSurfaces();
       return;
     }
@@ -1142,7 +1246,7 @@
         .map((item, idx) => buildPortfolioCardHTML(item, idx, gridCols))
         .join('') +
       '<div class="portfolio-batch-sentinel" aria-hidden="true" style="grid-column: 1 / -1; height: 1px; pointer-events: none;"></div>';
-    balanceMobilePortfolioLastRow();
+    balanceMobilePortfolioLastRow(true);
 
     const sentinel = portfolioGrid.querySelector('.portfolio-batch-sentinel');
     if (sentinel && 'IntersectionObserver' in window) {
@@ -1161,7 +1265,7 @@
               .join('');
             sentinel.insertAdjacentHTML('beforebegin', chunkHtml);
             renderedCount += nextSlice.length;
-            balanceMobilePortfolioLastRow();
+            balanceMobilePortfolioLastRow(false);
           }
           if (renderedCount >= items.length) {
             sentinel.remove();
@@ -1199,8 +1303,14 @@
         portfolioDrawer.inert = true;
         settleTimer = setTimeout(() => {
           if (token !== folderSwitchToken) return;
-          if (activeFolderId === null && foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
-            foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
+          if (activeFolderId === null) {
+            if (foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
+              foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
+            }
+            if (portfolioGrid) {
+              portfolioGrid.innerHTML = '';
+              bindSpotlightSurfaces();
+            }
           }
         }, 800);
       }
@@ -1233,6 +1343,7 @@
           if (token !== folderSwitchToken) return;
           if (activeFolderId !== null) {
             portfolioDrawer.classList.add('is-settled');
+            spotlightRectsDirty = true;
           }
         }, 820);
       }
@@ -1260,6 +1371,7 @@
         if (token !== folderSwitchToken) return;
         if (activeFolderId !== null && portfolioDrawer) {
           portfolioDrawer.classList.add('is-settled');
+          spotlightRectsDirty = true;
         }
       }, 680);
       if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) syncReviewsFloatFor(850);
@@ -1275,11 +1387,25 @@
 
   function handleTabIntentPrewarm(e) {
     const btn = e.target.closest?.('.majestic-tab');
-    if (btn && btn.dataset.folderId) {
-      prewarmFolderThumbs(btn.dataset.folderId);
+    const folderId = btn?.dataset?.folderId;
+    if (!folderId || prewarmedFolders.has(folderId)) return;
+    if (e.type === 'pointerenter') {
+      clearTimeout(tabHoverPrewarmTimer);
+      tabHoverPrewarmTimer = setTimeout(() => {
+        tabHoverPrewarmTimer = null;
+        prewarmFolderThumbs(folderId);
+      }, 65);
+      return;
     }
+    clearTimeout(tabHoverPrewarmTimer);
+    prewarmFolderThumbs(folderId);
   }
   foldersGrid?.addEventListener('pointerenter', handleTabIntentPrewarm, true);
+  foldersGrid?.addEventListener('pointerleave', (e) => {
+    if (e.target.closest?.('.majestic-tab')) {
+      clearTimeout(tabHoverPrewarmTimer);
+    }
+  }, true);
   foldersGrid?.addEventListener('pointerdown', handleTabIntentPrewarm, { passive: true });
   foldersGrid?.addEventListener('focusin', handleTabIntentPrewarm);
 
@@ -1351,18 +1477,28 @@
     if (!urlsToWarm.length) return;
     modalPrewarmTimer = setTimeout(() => {
       if (!modal?.classList.contains('open')) return;
-      urlsToWarm.forEach((url) => {
-        if (!url || prewarmedModalUrls.has(url)) return;
-        prewarmedModalUrls.add(url);
-        const img = new Image();
-        img.decoding = 'async';
-        if ('fetchPriority' in img) img.fetchPriority = 'low';
-        img.src = url;
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {});
+      let idx = 0;
+      const warmNext = () => {
+        if (!modal?.classList.contains('open')) return;
+        while (idx < urlsToWarm.length) {
+          const url = urlsToWarm[idx++];
+          if (!url || prewarmedModalUrls.has(url)) continue;
+          prewarmedModalUrls.add(url);
+          const img = new Image();
+          img.decoding = 'async';
+          if ('fetchPriority' in img) img.fetchPriority = 'low';
+          img.src = url;
+          if (typeof img.decode === 'function') {
+            img.decode().then(warmNext, warmNext);
+          } else {
+            img.onload = warmNext;
+            img.onerror = warmNext;
+          }
+          return;
         }
-      });
-    }, 90);
+      };
+      warmNext();
+    }, 380);
   }
 
   function renderModalAlbumBar() {
@@ -1600,7 +1736,8 @@
   }
 
   function openCaseModal(caseId, options = {}) {
-    const item = PORTFOLIO_ITEMS.find((c) => c.id === caseId);
+    ensurePortfolioIndexes();
+    const item = itemByIdMap.get(caseId);
     if (!item || !modal) return;
     cancelSmoothScroll();
     clearTimeout(modalSlideTimer);
@@ -1679,11 +1816,15 @@
     if (!modal) return;
     clearTimeout(modalSlideTimer);
     clearTimeout(modalPrewarmTimer);
-    modalSlideToken += 1;
+    const token = ++modalSlideToken;
     isAlbumMode = false;
     activeAlbumSlideIdx = 0;
     modal.classList.remove('open');
     unlockBodyScroll();
+    modalSlideTimer = setTimeout(() => {
+      if (token !== modalSlideToken || modal.classList.contains('open')) return;
+      if (modalArtworkSlot) modalArtworkSlot.innerHTML = '';
+    }, 450);
   }
 
   portfolioGrid?.addEventListener('click', (e) => {
@@ -2061,6 +2202,18 @@
     `;
   }
 
+  let extraReviewsRendered = false;
+
+  function ensureExtraReviewsRendered() {
+    if (extraReviewsRendered || !reviewsDrawerGrid) return;
+    extraReviewsRendered = true;
+    const extraReviews = CLIENT_REVIEWS.slice(REVIEWS_INITIAL_COUNT);
+    reviewsDrawerGrid.innerHTML = extraReviews
+      .map((rev, idx) => buildReviewCardHTML(rev, idx + REVIEWS_INITIAL_COUNT))
+      .join('');
+    bindSpotlightSurfaces();
+  }
+
   function renderReviews() {
     if (!reviewsGrid) return;
     const primaryReviews = CLIENT_REVIEWS.slice(0, REVIEWS_INITIAL_COUNT);
@@ -2070,10 +2223,13 @@
       .map((rev, idx) => buildReviewCardHTML(rev, idx))
       .join('');
 
+    extraReviewsRendered = false;
     if (reviewsDrawerGrid) {
-      reviewsDrawerGrid.innerHTML = extraReviews
-        .map((rev, idx) => buildReviewCardHTML(rev, idx + REVIEWS_INITIAL_COUNT))
-        .join('');
+      if (reviewsDrawer?.classList.contains('is-open')) {
+        ensureExtraReviewsRendered();
+      } else {
+        reviewsDrawerGrid.innerHTML = '';
+      }
     }
 
     if (reviewsActions) {
@@ -2091,7 +2247,7 @@
     const distance = clampedDest - startY;
     if (Math.abs(distance) < 4) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (cachedReducedMotion) {
       window.scrollTo(0, clampedDest);
       return;
     }
@@ -2127,6 +2283,7 @@
   let reviewsFloatMode = 'bottom';
   let reviewsFloatTransitionRaf = null;
   let cachedReviewsBtnHeight = 0;
+  let lastFloatSyncTs = 0;
 
   function setReviewsToggleMode(mode) {
     if (reviewsFloatMode === mode) return;
@@ -2155,12 +2312,10 @@
     }
   }
 
-  function updateReviewsToggleFloat() {
-    if (!reviewsActions || !reviewsTopPark || !reviewsFixedBar) return;
-    if (!reviewsFloatActive) {
-      setReviewsToggleMode('bottom');
-      return;
-    }
+  // Pure layout READ so onScroll() can batch all reads strictly before DOM writes
+  function measureReviewsToggleMode() {
+    if (!reviewsActions || !reviewsTopPark || !reviewsFixedBar) return null;
+    if (!reviewsFloatActive) return 'bottom';
 
     if (!cachedReviewsBtnHeight) {
       cachedReviewsBtnHeight = reviewsToggleBtn?.offsetHeight || 50;
@@ -2170,13 +2325,15 @@
     const topParkY = reviewsTopPark.getBoundingClientRect().top;
     const bottomParkY = reviewsActions.getBoundingClientRect().top;
 
-    if (bottomParkY <= fixedTopY) {
-      setReviewsToggleMode('bottom');
-    } else if (topParkY >= fixedTopY) {
-      setReviewsToggleMode('top');
-    } else {
-      setReviewsToggleMode('fixed');
-    }
+    if (bottomParkY <= fixedTopY) return 'bottom';
+    if (topParkY >= fixedTopY) return 'top';
+    return 'fixed';
+  }
+
+  function updateReviewsToggleFloat() {
+    lastFloatSyncTs = performance.now();
+    const nextMode = measureReviewsToggleMode();
+    if (nextMode) setReviewsToggleMode(nextMode);
   }
 
   function syncReviewsFloatFor(durationMs, onComplete) {
@@ -2186,11 +2343,14 @@
     }
     const start = performance.now();
     function tick(now) {
-      updateReviewsToggleFloat();
+      if (now - lastFloatSyncTs >= 32) {
+        updateReviewsToggleFloat();
+      }
       if (now - start < durationMs) {
         reviewsFloatTransitionRaf = requestAnimationFrame(tick);
       } else {
         reviewsFloatTransitionRaf = null;
+        updateReviewsToggleFloat();
         if (typeof onComplete === 'function') onComplete();
       }
     }
@@ -2204,6 +2364,10 @@
 
     if (isOpening) {
       cancelSmoothScroll();
+      if (!extraReviewsRendered) {
+        ensureExtraReviewsRendered();
+        void reviewsDrawer.offsetHeight;
+      }
       cachedReviewsBtnHeight = reviewsToggleBtn.offsetHeight || 50;
       reviewsFloatActive = true;
       reviewsDrawer.inert = false;
@@ -2215,6 +2379,7 @@
       reviewsDrawerSettleTimer = setTimeout(() => {
         if (reviewsDrawer.classList.contains('is-open')) {
           reviewsDrawer.classList.add('is-settled');
+          spotlightRectsDirty = true;
         }
       }, 1280);
     } else {
@@ -2368,6 +2533,8 @@
 
   reviewsGrid?.addEventListener('click', handleReviewGridClick);
   reviewsDrawerGrid?.addEventListener('click', handleReviewGridClick);
+  reviewsToggleBtn?.addEventListener('pointerenter', ensureExtraReviewsRendered, { once: true, passive: true });
+  reviewsToggleBtn?.addEventListener('focusin', ensureExtraReviewsRendered, { once: true });
   reviewsToggleBtn?.addEventListener('click', toggleReviewsDrawer);
   reviewsToggleBtnTop?.addEventListener('click', () => {
     if (reviewsDrawer?.classList.contains('is-open')) toggleReviewsDrawer();
@@ -2426,15 +2593,38 @@
     return Math.round(Math.min(176, Math.max(120, vh * 0.165)));
   }
 
+  const mobileViewportQuery = window.matchMedia('(max-width: 820px)');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let cachedIsMobile = mobileViewportQuery.matches;
+  let cachedReducedMotion = reducedMotionQuery.matches;
+
+  function syncMediaQueryCaches() {
+    cachedIsMobile = mobileViewportQuery.matches;
+    cachedReducedMotion = reducedMotionQuery.matches;
+  }
+  if (mobileViewportQuery.addEventListener) {
+    mobileViewportQuery.addEventListener('change', syncMediaQueryCaches);
+  }
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', syncMediaQueryCaches);
+  }
+
+  function isMobileViewport() {
+    return cachedIsMobile;
+  }
+
   function computeAdaptivePull() {
+    if (isMobileViewport()) {
+      heroLiftRatio = 0.65;
+      return 0;
+    }
     if (!heroGridEl || !portfolioTitleEl) return null;
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-    const isNarrow = window.innerWidth <= 820;
     const titleY = docOffsetTop(portfolioTitleEl);
     const heroContentBottom = docOffsetTop(heroGridEl) + heroGridEl.offsetHeight;
     // Where the portfolio title rests once the pull completes (upper part of viewport, with air)
     const targetTop = getPortfolioTargetTop();
-    const maxPull = vh * (isNarrow ? 0.56 : 0.78);
+    const maxPull = vh * 0.78;
     const pull = Math.max(0, Math.min(maxPull, titleY - PULL_SCROLL_RANGE - targetTop));
     // Keep hero slower than portfolio (<= 0.82) while clearing hero labels on #portfolio landing
     const freeGap = Math.max(0, titleY - heroContentBottom - PULL_MIN_AIR);
@@ -2449,13 +2639,17 @@
     // Adaptive pull: portfolio title lands near the top (with air) after a short scroll
     const adaptivePull = computeAdaptivePull();
     if (adaptivePull !== null) {
-      document.documentElement.style.setProperty('--below-hero-pull', `${adaptivePull}px`);
-      cachedBelowHeroPullPx = adaptivePull;
+      if (adaptivePull !== cachedBelowHeroPullPx) {
+        document.documentElement.style.setProperty('--below-hero-pull', `${adaptivePull}px`);
+        cachedBelowHeroPullPx = adaptivePull;
+      }
+      lastAppliedPullPx = -1;
       return;
     }
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--below-hero-pull');
     const parsed = parseFloat(raw);
     cachedBelowHeroPullPx = Number.isFinite(parsed) ? parsed : 340;
+    lastAppliedPullPx = -1;
   }
 
   function easeInOutQuint(t) {
@@ -2489,20 +2683,22 @@
 
     cancelSmoothScroll();
     const startY = window.scrollY || window.pageYOffset;
-    const headerOffset = selector === '#top' ? 0 : 94;
-    const sectionsBelowHeroEl = document.getElementById('sections-below-hero');
+    const isMobile = isMobileViewport();
+    const headerOffset = selector === '#top' ? 0 : isMobile ? 16 : 94;
     const isInsideBelowHero =
       selector !== '#top' &&
-      sectionsBelowHeroEl &&
-      sectionsBelowHeroEl.contains(target);
-    const maxPull = getBelowHeroPullPx();
+      sectionsBelowHero &&
+      sectionsBelowHero.contains(target);
+    const maxPull = isMobile ? 0 : getBelowHeroPullPx();
     const remainingPull = isInsideBelowHero ? Math.max(0, maxPull - currentBelowHeroPull) : 0;
     let rawTargetY;
     if (selector === '#top') {
       rawTargetY = 0;
-    } else if (selector === '#portfolio' && portfolioTitleEl) {
+    } else if (!isMobile && selector === '#portfolio' && portfolioTitleEl) {
       // Align portfolio title directly to targetTop so pull completes and hero metrics clear viewport
       rawTargetY = docOffsetTop(portfolioTitleEl) - getPortfolioTargetTop() - maxPull;
+    } else if (isMobile && selector === '#portfolio' && portfolioTitleEl) {
+      rawTargetY = docOffsetTop(portfolioTitleEl) - 88;
     } else {
       rawTargetY = target.getBoundingClientRect().top + startY - headerOffset - remainingPull;
     }
@@ -2512,9 +2708,14 @@
 
     if (Math.abs(distance) < 4) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (cachedReducedMotion) {
       window.scrollTo(0, destY);
       onScroll(true);
+      return;
+    }
+
+    if (isMobile) {
+      window.scrollTo({ top: destY, behavior: 'smooth' });
       return;
     }
 
@@ -2569,7 +2770,9 @@
     if (!item || !ans) return;
 
     const isOpen = item.classList.contains('open');
-    faqListEl.querySelectorAll('.faq-item').forEach((other) => {
+    // Read scrollHeight BEFORE mutating classes/maxHeight to avoid forced synchronous layout
+    const targetHeight = !isOpen ? ans.scrollHeight + 24 : 0;
+    faqListEl.querySelectorAll('.faq-item.open').forEach((other) => {
       other.classList.remove('open');
       const otherBtn = other.querySelector('.faq-question');
       if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
@@ -2579,8 +2782,9 @@
     if (!isOpen) {
       item.classList.add('open');
       btn.setAttribute('aria-expanded', 'true');
-      ans.style.maxHeight = ans.scrollHeight + 24 + 'px';
+      ans.style.maxHeight = targetHeight + 'px';
     }
+    spotlightRectsDirty = true;
   });
 
   const toastEl = document.getElementById('toast');
@@ -2730,25 +2934,23 @@
     }));
     if (!counterItems.length) return;
 
-    const start = performance.now() + delayMs;
-    function tick(now) {
-      if (now < start) {
-        requestAnimationFrame(tick);
-        return;
-      }
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 1.9);
-      for (let i = 0; i < counterItems.length; i++) {
-        const item = counterItems[i];
-        const nextVal = Math.round(item.target * eased);
-        if (nextVal !== item.lastValue) {
-          item.lastValue = nextVal;
-          item.el.textContent = nextVal.toString();
+    setTimeout(() => {
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 1.9);
+        for (let i = 0; i < counterItems.length; i++) {
+          const item = counterItems[i];
+          const nextVal = Math.round(item.target * eased);
+          if (nextVal !== item.lastValue) {
+            item.lastValue = nextVal;
+            item.el.textContent = nextVal.toString();
+          }
         }
+        if (p < 1) requestAnimationFrame(tick);
       }
-      if (p < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
+    }, delayMs);
   }
 
   const navLinks = document.querySelectorAll('.nav-link');
@@ -2765,8 +2967,19 @@
 
   let currentBelowHeroPull = 0;
   let targetBelowHeroPull = 0;
+  let lastAppliedPullPx = -1;
+  let pullWillChangeActive = false;
   let pullRafId = null;
   let pullLastTime = 0;
+
+  function setPullWillChange(active) {
+    if (pullWillChangeActive === active) return;
+    pullWillChangeActive = active;
+    const val = active ? 'transform' : '';
+    if (sectionsBelowHero) sectionsBelowHero.style.willChange = val;
+    if (heroSectionEl) heroSectionEl.style.willChange = val;
+    if (bridgeWrap) bridgeWrap.style.willChange = active ? 'opacity, transform' : '';
+  }
 
   function softPullEase(t) {
     // Low-peak blend of linear + smoothstep (max slope 1.325 vs 1.875 in smootherstep) to avoid mid-scroll jump
@@ -2776,7 +2989,47 @@
 
   function applyBelowHeroPull(px, maxPull) {
     if (!sectionsBelowHero) return;
+    if (isMobileViewport() || maxPull <= 0) {
+      setPullWillChange(false);
+      if (lastAppliedPullPx === 0) return;
+      lastAppliedPullPx = 0;
+      if (sectionsBelowHero.style.transform) sectionsBelowHero.style.transform = '';
+      if (heroSectionEl) {
+        window.__heroLiftPx = 0;
+        if (heroSectionEl.style.transform) heroSectionEl.style.transform = '';
+      }
+      if (bridgeWrap) {
+        if (bridgeWrap.style.opacity) bridgeWrap.style.opacity = '';
+        if (bridgeWrap.style.transform) bridgeWrap.style.transform = '';
+        if (lastBridgePointerDisabled) {
+          lastBridgePointerDisabled = false;
+          bridgeWrap.style.pointerEvents = '';
+        }
+      }
+      return;
+    }
     const clamped = Math.max(0, Math.min(maxPull, px));
+    if (lastAppliedPullPx >= 0 && Math.abs(clamped - lastAppliedPullPx) < 0.005) return;
+    lastAppliedPullPx = clamped;
+    spotlightRectsDirty = true;
+
+    if (clamped === 0) {
+      if (sectionsBelowHero.style.transform) sectionsBelowHero.style.transform = '';
+      if (heroSectionEl) {
+        window.__heroLiftPx = 0;
+        if (heroSectionEl.style.transform) heroSectionEl.style.transform = '';
+      }
+      if (bridgeWrap) {
+        if (bridgeWrap.style.opacity) bridgeWrap.style.opacity = '';
+        if (bridgeWrap.style.transform) bridgeWrap.style.transform = '';
+        if (lastBridgePointerDisabled) {
+          lastBridgePointerDisabled = false;
+          bridgeWrap.style.pointerEvents = '';
+        }
+      }
+      return;
+    }
+
     sectionsBelowHero.style.transform = `translate3d(0, ${(-clamped).toFixed(2)}px, 0)`;
     if (heroSectionEl) {
       const heroLift = clamped * heroLiftRatio;
@@ -2796,6 +3049,14 @@
   }
 
   function tickBelowHeroPull(now) {
+    if (isMobileViewport()) {
+      pullRafId = null;
+      pullLastTime = 0;
+      targetBelowHeroPull = 0;
+      currentBelowHeroPull = 0;
+      applyBelowHeroPull(0, 0);
+      return;
+    }
     const dt = pullLastTime ? Math.min((now - pullLastTime) / 16.667, 2.5) : 1;
     pullLastTime = now;
     const maxPull = getBelowHeroPullPx();
@@ -2810,6 +3071,7 @@
       applyBelowHeroPull(currentBelowHeroPull, maxPull);
       pullRafId = null;
       pullLastTime = 0;
+      setPullWillChange(false);
       return;
     }
 
@@ -2819,6 +3081,17 @@
 
   function updateBelowHeroPullTarget(scrollTop, immediate) {
     if (!sectionsBelowHero) return;
+    if (isMobileViewport()) {
+      if (pullRafId) {
+        cancelAnimationFrame(pullRafId);
+        pullRafId = null;
+      }
+      pullLastTime = 0;
+      targetBelowHeroPull = 0;
+      currentBelowHeroPull = 0;
+      applyBelowHeroPull(0, 0);
+      return;
+    }
     const maxPull = getBelowHeroPullPx();
     const rawProgress = Math.max(0, Math.min(1, scrollTop / PULL_SCROLL_RANGE));
     targetBelowHeroPull = softPullEase(rawProgress) * maxPull;
@@ -2830,21 +3103,25 @@
       }
       pullLastTime = 0;
       currentBelowHeroPull = targetBelowHeroPull;
+      setPullWillChange(false);
       applyBelowHeroPull(currentBelowHeroPull, maxPull);
       return;
     }
 
     if (!pullRafId && Math.abs(targetBelowHeroPull - currentBelowHeroPull) >= 0.08) {
       pullLastTime = 0;
+      setPullWillChange(true);
       pullRafId = requestAnimationFrame(tickBelowHeroPull);
     }
   }
 
   function onScroll(immediatePull) {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    spotlightRectsDirty = true;
 
-    // 1) Batch all layout READS first to avoid forced synchronous reflow
-    updateReviewsToggleFloat();
+    // 1) Batch ALL layout READS strictly before any DOM writes
+    lastFloatSyncTs = performance.now();
+    const nextFloatMode = measureReviewsToggleMode();
 
     let nextNavId = lastActiveNavId;
     let shouldUpdateNav = false;
@@ -2860,8 +3137,11 @@
       if (scrollTop > 140) {
         for (let i = 0; i < sectionEls.length; i++) {
           const { id, el } = sectionEls[i];
-          if (el && el.getBoundingClientRect().top <= triggerLine) {
+          if (!el) continue;
+          if (el.getBoundingClientRect().top <= triggerLine) {
             currentId = id;
+          } else {
+            break;
           }
         }
       }
@@ -2871,7 +3151,8 @@
       }
     }
 
-    // 2) Apply all DOM style / class WRITES after reads
+    // 2) Apply ALL DOM style / class WRITES after reads
+    if (nextFloatMode) setReviewsToggleMode(nextFloatMode);
     updateBelowHeroPullTarget(scrollTop, immediatePull === true);
 
     if (bridgeChevrons.length === 3) {
@@ -2908,39 +3189,64 @@
     { passive: true }
   );
   let resizeRafId = null;
+  let lastResizeWidth = window.innerWidth;
   window.addEventListener(
     'resize',
     () => {
       if (resizeRafId !== null) return;
       resizeRafId = requestAnimationFrame(() => {
         resizeRafId = null;
-        cachedReviewsBtnHeight = 0;
-        syncPortfolioDrawerPosition();
+        const nextWidth = window.innerWidth;
+        const widthChanged = nextWidth !== lastResizeWidth;
+        lastResizeWidth = nextWidth;
+        cachedIsMobile = nextWidth <= 820;
+        spotlightRectsDirty = true;
+
+        if (widthChanged) {
+          cachedReviewsBtnHeight = 0;
+          syncPortfolioDrawerPosition();
+        }
+
+        // Batch reads before writes
+        const openFaqAns = widthChanged
+          ? Array.from(document.querySelectorAll('.faq-item.open .faq-answer'))
+          : [];
+        const faqHeights = openFaqAns.map((ans) => ans.scrollHeight + 24);
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
         refreshScrollMetrics();
-        updateBelowHeroPullTarget(window.scrollY || document.documentElement.scrollTop, true);
-        updateReviewsToggleFloat();
-        if (window.innerWidth <= 820 && isCursorActive) resetCursorState();
-        document.querySelectorAll('.faq-item.open .faq-answer').forEach((ans) => {
-          ans.style.maxHeight = ans.scrollHeight + 24 + 'px';
-        });
+        const nextFloatMode = measureReviewsToggleMode();
+
+        // Writes
+        updateBelowHeroPullTarget(scrollTop, true);
+        if (nextFloatMode) setReviewsToggleMode(nextFloatMode);
+        if (cachedIsMobile && isCursorActive) resetCursorState();
+        for (let i = 0; i < openFaqAns.length; i++) {
+          openFaqAns[i].style.maxHeight = faqHeights[i] + 'px';
+        }
       });
     },
     { passive: true }
   );
 
+  const revealTargets = document.querySelectorAll('.reveal');
+  let remainingReveals = revealTargets.length;
   const revealObs = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
           revealObs.unobserve(entry.target);
+          remainingReveals -= 1;
+          if (remainingReveals <= 0) {
+            revealObs.disconnect();
+          }
         }
       });
     },
     { threshold: 0.08 }
   );
 
-  document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+  revealTargets.forEach((el) => revealObs.observe(el));
 
   const contactsSectionEl = document.getElementById('contacts');
   if (contactsSectionEl && 'IntersectionObserver' in window) {
@@ -2960,18 +3266,24 @@
   let spotlightClientY = 0;
   let lastSpotlightRawTarget = null;
   let activeSpotlightCards = [];
+  let spotlightRectCache = [];
+  let spotlightRectsDirty = true;
+  let spotlightHoverSettleTimer = null;
 
   function flushSpotlightFrame() {
     spotlightRafId = null;
     const count = activeSpotlightCards.length;
     if (!count) return;
-    const rects = new Array(count);
-    for (let i = 0; i < count; i++) {
-      const card = activeSpotlightCards[i];
-      rects[i] = card && card.isConnected ? card.getBoundingClientRect() : null;
+    if (spotlightRectsDirty || spotlightRectCache.length !== count) {
+      spotlightRectCache.length = count;
+      for (let i = 0; i < count; i++) {
+        const card = activeSpotlightCards[i];
+        spotlightRectCache[i] = card && card.isConnected ? card.getBoundingClientRect() : null;
+      }
+      spotlightRectsDirty = pullRafId !== null;
     }
     for (let i = 0; i < count; i++) {
-      const rect = rects[i];
+      const rect = spotlightRectCache[i];
       if (!rect) continue;
       const card = activeSpotlightCards[i];
       card.style.setProperty('--mouse-x', `${(spotlightClientX - rect.left).toFixed(1)}px`);
@@ -2980,11 +3292,11 @@
   }
 
   function handleSpotlightMove(e) {
-    if (e.pointerType === 'touch' || !finePointerQuery.matches || window.innerWidth <= 820) return;
+    if (e.pointerType === 'touch' || !cachedIsFinePointer || cachedIsMobile) return;
     const target = e.target;
     if (target !== lastSpotlightRawTarget) {
       lastSpotlightRawTarget = target;
-      activeSpotlightCards = [];
+      activeSpotlightCards.length = 0;
       let el =
         target && typeof target.closest === 'function'
           ? target.closest('.spotlight-surface')
@@ -2992,6 +3304,13 @@
       while (el) {
         activeSpotlightCards.push(el);
         el = el.parentElement ? el.parentElement.closest('.spotlight-surface') : null;
+      }
+      spotlightRectsDirty = true;
+      clearTimeout(spotlightHoverSettleTimer);
+      if (activeSpotlightCards.length) {
+        spotlightHoverSettleTimer = setTimeout(() => {
+          spotlightRectsDirty = true;
+        }, 380);
       }
     }
     if (!activeSpotlightCards.length) return;
@@ -3005,19 +3324,28 @@
   function bindSpotlightSurfaces() {
     // Delegated via single rAF-throttled listener below (zero per-card reflow storm)
     lastSpotlightRawTarget = null;
+    spotlightRectsDirty = true;
   }
 
   // Litvitskyi White Contrast-Inverting Cursor + Global Cursor Light + V3 Synchronous Engine
   const cursorRing = document.getElementById('cursor-ring');
   const cursorAmbient = document.getElementById('cursor-ambient-light');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let cachedIsFinePointer = finePointerQuery.matches;
+  if (finePointerQuery.addEventListener) {
+    finePointerQuery.addEventListener('change', () => {
+      cachedIsFinePointer = finePointerQuery.matches;
+    });
+  }
   let isCursorActive = false;
   let lastCursorX = -9999;
   let lastCursorY = -9999;
   let lastCursorTarget = null;
+  let pendingCursorTarget = null;
   let lastCursorInteractive = false;
   let cursorFrameRafId = null;
   let lastTouchEventTime = 0;
+  let lastPointerMoveTime = 0;
 
   function applyCursorTransform(x, y) {
     const transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -3029,17 +3357,35 @@
     }
   }
 
+  function updateCursorHoverTarget(targetEl) {
+    if (!cursorRing || targetEl === lastCursorTarget) return;
+    lastCursorTarget = targetEl;
+    const isInteractive = Boolean(
+      targetEl &&
+      typeof targetEl.closest === 'function' &&
+      targetEl.closest('a, button, .majestic-tab, .case-card, [role="button"]')
+    );
+    if (isInteractive !== lastCursorInteractive) {
+      lastCursorInteractive = isInteractive;
+      cursorRing.classList.toggle('is-hovering', isInteractive);
+    }
+  }
+
   function flushCursorFrame() {
     cursorFrameRafId = null;
     if (!isCursorActive) return;
     applyCursorTransform(lastCursorX, lastCursorY);
+    updateCursorHoverTarget(pendingCursorTarget);
   }
 
   function syncCursor(clientX, clientY, targetEl) {
-    if (document.hidden || !finePointerQuery.matches || window.innerWidth <= 820) return;
+    if (document.hidden || !cachedIsFinePointer || cachedIsMobile) return;
     if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
 
     const coordsChanged = clientX !== lastCursorX || clientY !== lastCursorY;
+    const targetChanged = targetEl !== pendingCursorTarget;
+    pendingCursorTarget = targetEl;
+
     if (!isCursorActive) {
       lastCursorX = clientX;
       lastCursorY = clientY;
@@ -3049,26 +3395,14 @@
       }
       // Position synchronously BEFORE showing opacity to avoid a 1-frame flash at stale coordinates
       applyCursorTransform(clientX, clientY);
+      updateCursorHoverTarget(targetEl);
       isCursorActive = true;
       document.body.classList.add('cursor-active');
-    } else if (coordsChanged) {
+    } else if (coordsChanged || targetChanged) {
       lastCursorX = clientX;
       lastCursorY = clientY;
       if ((cursorRing || cursorAmbient) && cursorFrameRafId === null) {
         cursorFrameRafId = requestAnimationFrame(flushCursorFrame);
-      }
-    }
-
-    if (cursorRing && targetEl !== lastCursorTarget) {
-      lastCursorTarget = targetEl;
-      const isInteractive = Boolean(
-        targetEl &&
-        typeof targetEl.closest === 'function' &&
-        targetEl.closest('a, button, .majestic-tab, .case-card, [role="button"]')
-      );
-      if (isInteractive !== lastCursorInteractive) {
-        lastCursorInteractive = isInteractive;
-        cursorRing.classList.toggle('is-hovering', isInteractive);
       }
     }
   }
@@ -3078,8 +3412,13 @@
       lastTouchEventTime = performance.now();
       return;
     }
-    if (e.type === 'mousemove' && performance.now() - lastTouchEventTime < 700) {
-      return;
+    const now = performance.now();
+    if (e.type === 'pointermove') {
+      lastPointerMoveTime = now;
+    } else if (e.type === 'mousemove') {
+      if (now - lastTouchEventTime < 700 || now - lastPointerMoveTime < 50) {
+        return;
+      }
     }
     handleSpotlightMove(e);
     syncCursor(e.clientX, e.clientY, e.target);
@@ -3131,10 +3470,21 @@
       cancelAnimationFrame(cursorFrameRafId);
       cursorFrameRafId = null;
     }
+    if (spotlightRafId !== null) {
+      cancelAnimationFrame(spotlightRafId);
+      spotlightRafId = null;
+    }
+    clearTimeout(spotlightHoverSettleTimer);
+    activeSpotlightCards.length = 0;
+    spotlightRectCache.length = 0;
+    lastSpotlightRawTarget = null;
+    spotlightRectsDirty = true;
+
     isCursorActive = false;
     lastCursorX = -9999;
     lastCursorY = -9999;
     lastCursorTarget = null;
+    pendingCursorTarget = null;
     lastCursorInteractive = false;
     document.body.classList.remove('cursor-active');
     cursorRing?.classList.remove('is-hovering', 'is-pressed');
@@ -3173,34 +3523,35 @@
   }
 
   function prewarmAllPortfolioThumbs() {
+    if (isConstrainedNetwork()) return;
+    ensurePortfolioIndexes();
     const queue = [];
-    PORTFOLIO_FOLDERS.forEach((folder) => {
-      PORTFOLIO_ITEMS.forEach((item) => {
-        if (item.folderId !== folder.id) return;
-        if (item.imageUrl) queue.push(item.imageUrl);
-        if (Array.isArray(item.albumSlides)) {
-          item.albumSlides.slice(1, 5).forEach((s) => queue.push(s));
-        }
-      });
-    });
-    let qIdx = 0;
-    const CONCURRENCY = 3;
-    function pump() {
-      const next = () => {
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(pump, { timeout: 500 });
-        } else {
-          setTimeout(pump, 30);
-        }
-      };
-      while (qIdx < queue.length) {
-        const url = queue[qIdx++];
-        if (prewarmThumbUrl(url, next)) return;
+    const perFolderFirstBatch = 6;
+    const buckets = PORTFOLIO_FOLDERS.map((folder) => itemsByFolderMap.get(folder.id) || []);
+
+    // Pass 1: warm top visible row of EVERY folder first (round-robin across tabs)
+    for (let rank = 0; rank < perFolderFirstBatch; rank++) {
+      for (let b = 0; b < buckets.length; b++) {
+        const item = buckets[b][rank];
+        if (item && item.imageUrl) queue.push(item.imageUrl);
       }
     }
-    for (let i = 0; i < CONCURRENCY; i++) {
-      pump();
+    // Pass 2: warm remaining items & album previews smoothly in background
+    for (let b = 0; b < buckets.length; b++) {
+      const items = buckets[b];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (i >= perFolderFirstBatch && item.imageUrl) {
+          queue.push(item.imageUrl);
+        }
+        if (Array.isArray(item.albumSlides)) {
+          const extra = item.albumSlides.slice(1, 5);
+          for (let j = 0; j < extra.length; j++) queue.push(extra[j]);
+        }
+      }
     }
+    if (!queue.length) return;
+    prewarmThumbQueue(queue, isMobileViewport() ? 2 : 3);
   }
 
   function prewarmVisibleImages() {
@@ -3210,6 +3561,7 @@
     let idx = 0;
     function decodeNext() {
       if (idx >= imgs.length) {
+        ensureExtraReviewsRendered();
         prewarmAllPortfolioThumbs();
         return;
       }
@@ -3219,7 +3571,7 @@
         if (typeof window.requestIdleCallback === 'function') {
           window.requestIdleCallback(decodeNext, { timeout: 600 });
         } else {
-          setTimeout(decodeNext, 40);
+          setTimeout(decodeNext, 45);
         }
       };
       if (typeof img.decode === 'function') {
@@ -3229,6 +3581,22 @@
       }
     }
     decodeNext();
+  }
+
+  function schedulePostLoadPrewarm() {
+    const run = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(prewarmVisibleImages, { timeout: 1400 });
+      } else {
+        setTimeout(prewarmVisibleImages, 600);
+      }
+    };
+    const delayAfterLoad = isMobileViewport() ? 1800 : 1200;
+    if (document.readyState === 'complete') {
+      setTimeout(run, delayAfterLoad);
+    } else {
+      window.addEventListener('load', () => setTimeout(run, delayAfterLoad), { once: true });
+    }
   }
 
   function revealPage() {
@@ -3286,18 +3654,20 @@
     updateBelowHeroPullTarget(window.scrollY || document.documentElement.scrollTop, false);
   }
   window.addEventListener('load', remeasurePull);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(remeasurePull).catch(() => {});
+  if (document.fonts) {
+    if (document.fonts.ready) {
+      document.fonts.ready.then(remeasurePull).catch(() => {});
+    }
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', remeasurePull);
+    }
   }
 
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
     resetScrollToTop();
     onScroll(true);
     revealPage();
-  });
-
-  window.addEventListener('beforeunload', () => {
-    document.body.classList.add('page-leaving');
   });
 
   window.addEventListener('pagehide', () => {
@@ -3321,16 +3691,13 @@
   });
 
   resetScrollToTop();
+  // Measure hero/portfolio scroll geometry BEFORE mutating below-the-fold grids to avoid startup forced reflow
+  refreshScrollMetrics();
   renderFolders();
   renderReviews();
   bindSpotlightSurfaces();
   animateCounters();
   onScroll(true);
   revealPage();
-
-  if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(prewarmVisibleImages, { timeout: 900 });
-  } else {
-    setTimeout(prewarmVisibleImages, 500);
-  }
+  schedulePostLoadPrewarm();
 })();

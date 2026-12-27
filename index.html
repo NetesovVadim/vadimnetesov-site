@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Strictly 4 font variations across the entire site: Unbounded 800 + Manrope 400 / 500 / 700 -->
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" /></noscript>
   <link rel="preload" as="image" href="./assets/vadim-avatar.jpg" fetchpriority="high" />
   <link rel="stylesheet" href="./styles.css" />
   <noscript>
@@ -347,7 +348,7 @@
     <footer class="site-footer">
       <div class="container">
         <div class="site-footer-inner">
-          <span class="site-footer-copy">© 2027 Вадим Нетёсов</span>
+          <span class="site-footer-copy">© 2027 Вадим Нетёсов — Все права защищены</span>
         </div>
       </div>
     </footer>

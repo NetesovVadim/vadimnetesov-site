@@ -48,6 +48,9 @@
     targetNy: 0
   };
 
+  let touchActive = false;
+  let touchGlow = 0;
+
   const scrollState = {
     smoothY: window.scrollY || 0,
     smoothVelocity: 0
@@ -59,25 +62,91 @@
     strength: 0
   };
 
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, width <= 820 ? 1.5 : 2);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const GRAY_HEX = Array.from({ length: 256 }, (_, i) => {
+    const h = i.toString(16).padStart(2, '0');
+    return `#${h}${h}${h}`;
+  });
 
-    if (fgCanvas && fgCtx) {
-      const rect = fgCanvas.getBoundingClientRect();
-      fgWidth = Math.max(84, Math.round(rect.width || 264));
-      fgHeight = Math.max(84, Math.round(rect.height || 264));
-      fgRectLeft = rect.left;
-      fgRectTop = rect.top + (window.scrollY || 0) + (window.__heroLiftPx || 0);
-      fgCanvas.width = Math.floor(fgWidth * dpr);
-      fgCanvas.height = Math.floor(fgHeight * dpr);
-      fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function createRadialSprite(size, innerRatio, stops) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const sCtx = c.getContext('2d');
+    if (sCtx) {
+      const half = size * 0.5;
+      const g = sCtx.createRadialGradient(half, half, half * innerRatio, half, half, half);
+      for (let i = 0; i < stops.length; i++) {
+        g.addColorStop(stops[i][0], stops[i][1]);
+      }
+      sCtx.fillStyle = g;
+      sCtx.fillRect(0, 0, size, size);
+    }
+    return c;
+  }
+
+  const auraSprite = createRadialSprite(128, 0.08 / 1.70, [
+    [0, 'rgba(255, 255, 255, 1)'],
+    [0.45, 'rgba(172, 172, 172, 0.30)'],
+    [1, 'rgba(0, 0, 0, 0)']
+  ]);
+
+  const fgShadowSprite = createRadialSprite(128, 0.09, [
+    [0, 'rgba(0, 0, 0, 0.72)'],
+    [1, 'rgba(0, 0, 0, 0)']
+  ]);
+
+  let fgHasDrawn = false;
+
+  function syncFgRect() {
+    if (!fgCanvas || !fgCtx) return;
+    const rect = fgCanvas.getBoundingClientRect();
+    const nextFgW = Math.max(84, Math.round(rect.width || 264));
+    const nextFgH = Math.max(84, Math.round(rect.height || 264));
+    fgWidth = nextFgW;
+    fgHeight = nextFgH;
+    fgRectLeft = rect.left;
+    fgRectTop = rect.top + (window.scrollY || 0) + (window.__heroLiftPx || 0);
+    const targetFgPxW = Math.floor(fgWidth * dpr);
+    const targetFgPxH = Math.floor(fgHeight * dpr);
+    if (fgCanvas.width !== targetFgPxW || fgCanvas.height !== targetFgPxH) {
+      fgCanvas.width = targetFgPxW;
+      fgCanvas.height = targetFgPxH;
+      fgHasDrawn = false;
+    }
+    fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    heroFgCrystal.lastScreenX = -9999;
+    heroFgCrystal.lastScreenY = -9999;
+  }
+
+  function resize() {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, nextW <= 820 ? 1.5 : 2);
+    const targetPxW = Math.floor(nextW * nextDpr);
+    const targetPxH = Math.floor(nextH * nextDpr);
+    const sizeChanged = nextW !== width || nextH !== height || nextDpr !== dpr;
+
+    width = nextW;
+    height = nextH;
+    dpr = nextDpr;
+
+    if (canvas.width !== targetPxW || canvas.height !== targetPxH) {
+      canvas.width = targetPxW;
+      canvas.height = targetPxH;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else if (sizeChanged) {
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    syncFgRect();
+
+    for (let i = 0; i < crystals.length; i++) {
+      crystals[i].lastScreenX = -9999;
+      crystals[i].lastScreenY = -9999;
     }
   }
 
@@ -207,7 +276,10 @@
     impulseRx: 0,
     impulseRy: 0,
     offsetX: 0,
-    offsetY: 0
+    offsetY: 0,
+    lastScreenX: -9999,
+    lastScreenY: -9999,
+    hitRadius: 40
   }));
 
   const orderedCrystals = crystals.slice().sort((a, b) => a.depth - b.depth);
@@ -222,8 +294,8 @@
     impulseRy: 0,
     offsetX: 0,
     offsetY: 0,
-    lastScreenX: 0,
-    lastScreenY: 0,
+    lastScreenX: -9999,
+    lastScreenY: -9999,
     hitRadius: 72
   };
 
@@ -238,10 +310,6 @@
   const keyLightVec = [0, 0, 1];
   const rimLightVec = [0, 0, 1];
   const halfLightVec = [0, 0, 1];
-
-  function compareFaceZ(a, b) {
-    return a.avgZ - b.avgZ;
-  }
 
   function drawCrystalMesh(targetCtx, mesh, screenX, screenY, radius, rx, ry, rz, opacity, nearGlow, keyLight, rimLight, brightnessScale) {
     const vertices = mesh.vertices;
@@ -275,18 +343,10 @@
       pv[2] = z2;
     }
 
-    const auraGrad = targetCtx.createRadialGradient(
-      screenX, screenY, radius * 0.08,
-      screenX, screenY, radius * 1.70
-    );
     const auraAlpha = (0.020 + nearGlow * 0.038) * opacity * brightnessScale;
-    auraGrad.addColorStop(0, `rgba(255, 255, 255, ${auraAlpha.toFixed(3)})`);
-    auraGrad.addColorStop(0.45, `rgba(172, 172, 172, ${(auraAlpha * 0.30).toFixed(3)})`);
-    auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    targetCtx.fillStyle = auraGrad;
-    targetCtx.beginPath();
-    targetCtx.arc(screenX, screenY, radius * 1.70, 0, Math.PI * 2);
-    targetCtx.fill();
+    const auraR = radius * 1.70;
+    targetCtx.globalAlpha = auraAlpha;
+    targetCtx.drawImage(auraSprite, screenX - auraR, screenY - auraR, auraR * 2, auraR * 2);
 
     const faces = mesh.faces;
     const facePool = mesh.facePool;
@@ -320,11 +380,24 @@
       visibleFaces.push(slot);
     }
 
-    visibleFaces.sort(compareFaceZ);
+    // In-place insertion sort (zero allocations on 10-14 nearly-sorted visible faces)
+    const visLen = visibleFaces.length;
+    for (let i = 1; i < visLen; i++) {
+      const cur = visibleFaces[i];
+      const curZ = cur.avgZ;
+      let j = i - 1;
+      while (j >= 0 && visibleFaces[j].avgZ > curZ) {
+        visibleFaces[j + 1] = visibleFaces[j];
+        j--;
+      }
+      visibleFaces[j + 1] = cur;
+    }
 
     const hx = halfLightVec[0], hy = halfLightVec[1], hz = halfLightVec[2];
+    targetCtx.strokeStyle = '#f4f4f4';
+    targetCtx.lineWidth = radius > 60 ? 0.88 : 0.66;
 
-    for (let f = 0; f < visibleFaces.length; f++) {
+    for (let f = 0; f < visLen; f++) {
       const face = visibleFaces[f];
       const nx = face.nx, ny = face.ny, nz = face.nz;
 
@@ -346,11 +419,11 @@
       const lum = Math.min(254, Math.round(baseLum + specBoost));
 
       const grad = targetCtx.createLinearGradient(face.pa[0], face.pa[1], face.pc[0], face.pc[1]);
-      const hi = Math.min(255, Math.round(lum + 18 * brightnessScale));
-      const lo = Math.max(3, Math.round(lum * 0.37));
+      const hi = Math.max(0, Math.min(255, Math.round(lum + 18 * brightnessScale)));
+      const lo = Math.max(3, Math.min(255, Math.round(lum * 0.37)));
 
-      grad.addColorStop(0, `rgba(${hi}, ${hi}, ${hi}, ${opacity})`);
-      grad.addColorStop(1, `rgba(${lo}, ${lo}, ${lo}, ${opacity})`);
+      grad.addColorStop(0, GRAY_HEX[hi]);
+      grad.addColorStop(1, GRAY_HEX[lo]);
 
       targetCtx.beginPath();
       targetCtx.moveTo(face.pa[0], face.pa[1]);
@@ -358,14 +431,15 @@
       targetCtx.lineTo(face.pc[0], face.pc[1]);
       targetCtx.closePath();
 
+      targetCtx.globalAlpha = opacity;
       targetCtx.fillStyle = grad;
       targetCtx.fill();
 
       const edgeAlpha = Math.min(0.60, (0.075 + fresnel * 0.23 + specSharp * 0.42 + nearGlow * 0.10) * opacity * brightnessScale);
-      targetCtx.strokeStyle = `rgba(244, 244, 244, ${edgeAlpha.toFixed(3)})`;
-      targetCtx.lineWidth = radius > 60 ? 0.88 : 0.66;
+      targetCtx.globalAlpha = edgeAlpha;
       targetCtx.stroke();
     }
+    targetCtx.globalAlpha = 1;
   }
 
   let lastTime = performance.now();
@@ -394,17 +468,23 @@
     }
     crystalRafId = requestAnimationFrame(render);
 
-    const currentDpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 820 ? 1.5 : 2);
-    if (currentDpr !== dpr || window.innerWidth !== width || window.innerHeight !== height) {
-      resize();
-    }
-
     const dt = Math.min(Math.max((now - lastTime) / 16.667, 0.05), 2.0);
     lastTime = now;
 
     ctx.clearRect(0, 0, width, height);
 
     const isMobile = width <= 820;
+
+    if (isMobile) {
+      if (touchActive) {
+        touchGlow += (1 - touchGlow) * (1 - Math.pow(1 - 0.18, dt));
+      } else {
+        const settle = 1 - Math.pow(1 - 0.025, dt);
+        pointer.targetNx *= 1 - settle;
+        pointer.targetNy *= 1 - settle;
+        touchGlow *= Math.pow(0.93, dt);
+      }
+    }
 
     const ptrLerp = 1 - Math.pow(1 - 0.065, dt);
     pointer.nx += (pointer.targetNx - pointer.nx) * ptrLerp;
@@ -448,13 +528,18 @@
     const cycleHeight = Math.max(height * 1.25, 960) + wrapMargin * 2;
     const unifiedScrollOffset = scrollState.smoothY * 0.36;
 
-    const shockwaveRadius = 400 * scaleFactor;
+    const shockwaveRadius = isMobile ? Math.max(280, width * 0.78) : 400 * scaleFactor;
+    const posScale = isMobile ? Math.max(scaleFactor, 0.72) : scaleFactor;
     const dampRot = Math.pow(0.928, dt);
     const dampPos = Math.pow(0.937, dt);
 
     for (let i = 0; i < orderedCrystals.length; i++) {
       const c = orderedCrystals[i];
-      if (isMobile && !c.mobile) continue;
+      if (isMobile && !c.mobile) {
+        c.lastScreenX = -9999;
+        c.lastScreenY = -9999;
+        continue;
+      }
 
       const maxScrollSpin = 0.022 * INV_MASS;
       const scrollSpin = Math.max(-maxScrollSpin, Math.min(maxScrollSpin, normScrollVel * (0.0014 * INV_MASS) * c.depth));
@@ -474,8 +559,12 @@
 
       const floatX = Math.sin(now * 0.00072 + c.phase) * 10 * scaleFactor * c.depth;
       const floatY = Math.cos(now * 0.00060 + c.phase * 1.3) * 12 * scaleFactor * c.depth;
-      const cursorShiftX = isMobile ? 0 : -pointer.nx * 30 * scaleFactor * c.depth;
-      const cursorShiftY = isMobile ? 0 : -pointer.ny * 20 * scaleFactor * c.depth;
+      const cursorShiftX = isMobile
+        ? -pointer.nx * 14 * scaleFactor * c.depth
+        : -pointer.nx * 30 * scaleFactor * c.depth;
+      const cursorShiftY = isMobile
+        ? -pointer.ny * 10 * scaleFactor * c.depth
+        : -pointer.ny * 20 * scaleFactor * c.depth;
       const velocityDriftX = normScrollVel * (ax < 0.5 ? -0.24 : 0.24) * scaleFactor * c.depth;
 
       const screenX = ax * width + floatX + cursorShiftX + velocityDriftX + c.offsetX;
@@ -491,19 +580,29 @@
           const dirY = dist < 12 * scaleFactor ? -0.65 : dy / (dist + 24 * scaleFactor);
           c.impulseRx += dirY * factor * (0.062 * INV_MASS) * dt;
           c.impulseRy += dirX * factor * (0.062 * INV_MASS) * dt;
-          c.offsetX += dirX * factor * (5.89 * INV_MASS) * scaleFactor * dt;
-          c.offsetY += dirY * factor * (5.89 * INV_MASS) * scaleFactor * dt;
+          c.offsetX += dirX * factor * (5.89 * INV_MASS) * posScale * dt;
+          c.offsetY += dirY * factor * (5.89 * INV_MASS) * posScale * dt;
         }
       }
 
       const baseSize = isMobile && c.mobileSize ? c.mobileSize : c.size;
       const radius = baseSize * scaleFactor;
-      if (screenY < -radius * 2.4 || screenY > height + radius * 2.4) continue;
+      if (screenY < -radius * 2.4 || screenY > height + radius * 2.4) {
+        c.lastScreenX = -9999;
+        c.lastScreenY = -9999;
+        continue;
+      }
+
+      c.lastScreenX = screenX;
+      c.lastScreenY = screenY;
+      c.hitRadius = Math.max(radius * 1.45, 38);
 
       const dxPtr = (screenX - pointer.x) / Math.max(width, 1);
       const dyPtr = (screenY - pointer.y) / Math.max(height, 1);
       const distPtr = Math.hypot(dxPtr, dyPtr);
-      const nearGlow = isMobile ? 0 : Math.max(0, 1 - distPtr * 2.6);
+      const nearGlow = isMobile
+        ? Math.max(0, 1 - distPtr * 2.2) * touchGlow * 0.85
+        : Math.max(0, 1 - distPtr * 2.6);
 
       drawCrystalMesh(
         ctx,
@@ -511,8 +610,8 @@
         screenX,
         screenY,
         radius,
-        c.rx + (isMobile ? 0 : pointer.ny * 0.18 * c.depth),
-        c.ry + (isMobile ? 0 : pointer.nx * 0.24 * c.depth),
+        c.rx + (isMobile ? pointer.ny * 0.14 * c.depth : pointer.ny * 0.18 * c.depth),
+        c.ry + (isMobile ? pointer.nx * 0.18 * c.depth : pointer.nx * 0.24 * c.depth),
         c.rz,
         isMobile ? c.opacity * 0.82 : c.opacity,
         nearGlow,
@@ -522,94 +621,105 @@
       );
     }
 
-    // Render Foreground Hero 3D Gem when Hero is in view (interactive, heavier mass response)
-    if (fgCtx && rawScroll < height * 1.1) {
-      fgCtx.clearRect(0, 0, fgWidth, fgHeight);
-
-      const maxFgScrollSpin = 0.018 * INV_MASS;
-      heroFgCrystal.rx +=
-        (0.0032 * INV_MASS +
-        Math.max(-maxFgScrollSpin, Math.min(maxFgScrollSpin, normScrollVel * (0.0016 * INV_MASS))) +
-        heroFgCrystal.impulseRx) * dt;
-      heroFgCrystal.ry += (0.0044 * INV_MASS + heroFgCrystal.impulseRy) * dt;
-
-      // Higher-inertia damping (+10% mass) so the headline gem feels noticeably heavier than background shards
-      heroFgCrystal.impulseRx *= Math.pow(0.946, dt);
-      heroFgCrystal.impulseRy *= Math.pow(0.946, dt);
-      heroFgCrystal.offsetX *= Math.pow(0.95, dt);
-      heroFgCrystal.offsetY *= Math.pow(0.95, dt);
-
-      const fgBobX = (Math.sin(now * 0.0011) * 6 + pointer.nx * 14) * scaleFactor;
-      const fgBobY = (Math.cos(now * 0.0009) * 7 + pointer.ny * 11) * scaleFactor;
-
-      const localX = fgWidth * 0.5 + fgBobX + heroFgCrystal.offsetX;
-      const localY = fgHeight * 0.5 + fgBobY + heroFgCrystal.offsetY;
-      const fgScreenX = fgRectLeft + localX;
-      const fgScreenY = fgRectTop - rawScroll - (window.__heroLiftPx || 0) + localY;
-      const fgRadius = Math.min(fgWidth, fgHeight) * 0.22;
-
-      heroFgCrystal.lastScreenX = fgScreenX;
-      heroFgCrystal.lastScreenY = fgScreenY;
-      heroFgCrystal.hitRadius = fgRadius * 1.45;
-
-      if (shockwave.strength > 0.02) {
-        const dx = fgScreenX - shockwave.x;
-        const dy = fgScreenY - shockwave.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < shockwaveRadius) {
-          const factor = (1 - dist / shockwaveRadius) * shockwave.strength;
-          const dirX = dist < 16 * scaleFactor ? 0.58 : dx / (dist + 30 * scaleFactor);
-          const dirY = dist < 16 * scaleFactor ? -0.58 : dy / (dist + 30 * scaleFactor);
-          const maxFgOffset = 18 * scaleFactor;
-          // +10% mass calibration, identical across all refresh rates & screen sizes
-          heroFgCrystal.impulseRx += dirY * factor * (0.0335 * INV_MASS) * dt;
-          heroFgCrystal.impulseRy += dirX * factor * (0.0335 * INV_MASS) * dt;
-          heroFgCrystal.offsetX = Math.max(-maxFgOffset, Math.min(maxFgOffset, heroFgCrystal.offsetX + dirX * factor * (2.76 * INV_MASS) * scaleFactor * dt));
-          heroFgCrystal.offsetY = Math.max(-maxFgOffset, Math.min(maxFgOffset, heroFgCrystal.offsetY + dirY * factor * (2.76 * INV_MASS) * scaleFactor * dt));
+    // Render Foreground Hero 3D Gem only when actually visible in viewport
+    if (fgCtx) {
+      const fgViewportTop = fgRectTop - rawScroll - (window.__heroLiftPx || 0);
+      if (fgViewportTop + fgHeight < -20 || fgViewportTop > height + 20) {
+        if (fgHasDrawn) {
+          fgCtx.clearRect(0, 0, fgWidth, fgHeight);
+          fgHasDrawn = false;
         }
+        heroFgCrystal.lastScreenX = -9999;
+        heroFgCrystal.lastScreenY = -9999;
+      } else {
+        fgHasDrawn = true;
+        fgCtx.clearRect(0, 0, fgWidth, fgHeight);
+
+        const maxFgScrollSpin = 0.018 * INV_MASS;
+        heroFgCrystal.rx +=
+          (0.0032 * INV_MASS +
+          Math.max(-maxFgScrollSpin, Math.min(maxFgScrollSpin, normScrollVel * (0.0016 * INV_MASS))) +
+          heroFgCrystal.impulseRx) * dt;
+        heroFgCrystal.ry += (0.0044 * INV_MASS + heroFgCrystal.impulseRy) * dt;
+
+        // Higher-inertia damping (+10% mass) so the headline gem feels noticeably heavier than background shards
+        heroFgCrystal.impulseRx *= Math.pow(0.946, dt);
+        heroFgCrystal.impulseRy *= Math.pow(0.946, dt);
+        heroFgCrystal.offsetX *= Math.pow(0.95, dt);
+        heroFgCrystal.offsetY *= Math.pow(0.95, dt);
+
+        const fgBobX = (Math.sin(now * 0.0011) * 6 + pointer.nx * 14) * scaleFactor;
+        const fgBobY = (Math.cos(now * 0.0009) * 7 + pointer.ny * 11) * scaleFactor;
+
+        const localX = fgWidth * 0.5 + fgBobX + heroFgCrystal.offsetX;
+        const localY = fgHeight * 0.5 + fgBobY + heroFgCrystal.offsetY;
+        const fgScreenX = fgRectLeft + localX;
+        const fgScreenY = fgViewportTop + localY;
+        const fgRadius = Math.min(fgWidth, fgHeight) * 0.22;
+
+        heroFgCrystal.lastScreenX = fgScreenX;
+        heroFgCrystal.lastScreenY = fgScreenY;
+        heroFgCrystal.hitRadius = isMobile ? Math.max(48, fgRadius * 1.9) : fgRadius * 1.45;
+
+        if (shockwave.strength > 0.02) {
+          const dx = fgScreenX - shockwave.x;
+          const dy = fgScreenY - shockwave.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < shockwaveRadius) {
+            const factor = (1 - dist / shockwaveRadius) * shockwave.strength;
+            const dirX = dist < 16 * scaleFactor ? 0.58 : dx / (dist + 30 * scaleFactor);
+            const dirY = dist < 16 * scaleFactor ? -0.58 : dy / (dist + 30 * scaleFactor);
+            const maxFgOffset = (isMobile ? 16 : 18) * posScale;
+            // +10% mass calibration, identical across all refresh rates & screen sizes
+            heroFgCrystal.impulseRx += dirY * factor * (0.0335 * INV_MASS) * dt;
+            heroFgCrystal.impulseRy += dirX * factor * (0.0335 * INV_MASS) * dt;
+            heroFgCrystal.offsetX = Math.max(-maxFgOffset, Math.min(maxFgOffset, heroFgCrystal.offsetX + dirX * factor * (2.76 * INV_MASS) * posScale * dt));
+            heroFgCrystal.offsetY = Math.max(-maxFgOffset, Math.min(maxFgOffset, heroFgCrystal.offsetY + dirY * factor * (2.76 * INV_MASS) * posScale * dt));
+          }
+        }
+
+        const distToPtr = Math.hypot(fgScreenX - pointer.x, fgScreenY - pointer.y);
+        const fgNearGlow = 0.44 + Math.max(0, 1 - distToPtr / (260 * scaleFactor)) * 0.42;
+
+        const fgShadowRadius = fgWidth * 0.25;
+        const shX = localX + 8 * (fgWidth / 264);
+        const shY = localY + fgHeight * 0.04 + 14 * (fgHeight / 264);
+        fgCtx.globalAlpha = 1;
+        fgCtx.drawImage(fgShadowSprite, shX - fgShadowRadius, shY - fgShadowRadius, fgShadowRadius * 2, fgShadowRadius * 2);
+
+        drawCrystalMesh(
+          fgCtx,
+          heroFgCrystal.mesh,
+          localX,
+          localY,
+          fgRadius,
+          heroFgCrystal.rx + (isMobile ? pointer.ny * 0.24 : pointer.ny * 0.32),
+          heroFgCrystal.ry + (isMobile ? pointer.nx * 0.28 : pointer.nx * 0.38),
+          heroFgCrystal.rz + Math.sin(now * 0.0006) * 0.12,
+          isMobile ? 0.91 : 0.94,
+          isMobile ? (0.42 + Math.max(0, 1 - distToPtr / 220) * touchGlow * 0.40) : fgNearGlow,
+          keyLight,
+          rimLight,
+          isMobile ? 1.02 : 1.06
+        );
       }
-
-      const distToPtr = Math.hypot(fgScreenX - pointer.x, fgScreenY - pointer.y);
-      const fgNearGlow = 0.44 + Math.max(0, 1 - distToPtr / (260 * scaleFactor)) * 0.42;
-
-      const fgShadowRadius = fgWidth * 0.25;
-      fgCtx.save();
-      const shGrad = fgCtx.createRadialGradient(
-        localX + 8 * (fgWidth / 264),
-        localY + fgHeight * 0.04 + 14 * (fgHeight / 264),
-        Math.max(3, fgShadowRadius * 0.09),
-        localX + 8 * (fgWidth / 264),
-        localY + fgHeight * 0.04 + 14 * (fgHeight / 264),
-        fgShadowRadius
-      );
-      shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
-      shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      fgCtx.fillStyle = shGrad;
-      fgCtx.beginPath();
-      fgCtx.arc(localX + 8 * (fgWidth / 264), localY + fgHeight * 0.04 + 14 * (fgHeight / 264), fgShadowRadius, 0, Math.PI * 2);
-      fgCtx.fill();
-      fgCtx.restore();
-
-      drawCrystalMesh(
-        fgCtx,
-        heroFgCrystal.mesh,
-        localX,
-        localY,
-        fgRadius,
-        heroFgCrystal.rx + (isMobile ? 0 : pointer.ny * 0.32),
-        heroFgCrystal.ry + (isMobile ? 0 : pointer.nx * 0.38),
-        heroFgCrystal.rz + Math.sin(now * 0.0006) * 0.12,
-        isMobile ? 0.91 : 0.94,
-        isMobile ? 0.42 : fgNearGlow,
-        keyLight,
-        rimLight,
-        isMobile ? 1.02 : 1.06
-      );
     }
   }
 
   let resizeRafId = null;
+  let mobileResizeTimer = null;
   window.addEventListener('resize', () => {
+    const nextW = window.innerWidth;
+    if (nextW <= 820 && nextW === width) {
+      // Mobile browser address-bar height resize during scroll: debounce to prevent mid-scroll GPU reallocations
+      clearTimeout(mobileResizeTimer);
+      mobileResizeTimer = setTimeout(() => {
+        mobileResizeTimer = null;
+        resize();
+      }, 160);
+      return;
+    }
+    clearTimeout(mobileResizeTimer);
     if (resizeRafId) return;
     resizeRafId = requestAnimationFrame(() => {
       resizeRafId = null;
@@ -617,16 +727,43 @@
     });
   }, { passive: true });
 
+  let dprMediaQuery = null;
+  function watchDprChange() {
+    if (!window.matchMedia) return;
+    if (dprMediaQuery && dprMediaQuery.removeEventListener) {
+      dprMediaQuery.removeEventListener('change', onDprChange);
+    }
+    dprMediaQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    if (dprMediaQuery.addEventListener) {
+      dprMediaQuery.addEventListener('change', onDprChange, { once: true });
+    }
+  }
+  function onDprChange() {
+    resize();
+    watchDprChange();
+  }
+  watchDprChange();
+
+  function resetTouchState() {
+    touchActive = false;
+    touchGlow = 0;
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      resetTouchState();
       stopCrystalLoop();
     } else {
       startCrystalLoop();
     }
   });
 
+  window.addEventListener('blur', resetTouchState, { passive: true });
+
   window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch') {
+      if (isAnyModalOpen() || !touchActive) return;
+    }
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.targetNx = (e.clientX / Math.max(width, 1)) * 2 - 1;
@@ -695,10 +832,35 @@
     return dist <= heroFgCrystal.hitRadius;
   }
 
+  function isDirectHitOnBackgroundCrystal(clientX, clientY, targetEl) {
+    if (width > 820 || isAnyModalOpen()) return false;
+    if (
+      targetEl &&
+      targetEl.closest &&
+      targetEl.closest(
+        '.site-header, a, button, input, textarea, select, label, [role="button"], [role="tab"], .majestic-tab, .case-card, .review-card, .faq-item, .contacts-shell, .glass-card, .contact-plaque, .modal-backdrop, .modal-dialog, .toast, .site-footer'
+      )
+    ) {
+      return false;
+    }
+    for (let i = 0; i < orderedCrystals.length; i++) {
+      const c = orderedCrystals[i];
+      if (!c.mobile || c.lastScreenX < -5000) continue;
+      if (Math.hypot(clientX - c.lastScreenX, clientY - c.lastScreenY) <= c.hitRadius) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function shouldTriggerCrystalShockwave(e) {
-    if (e.button !== undefined && e.button !== 0) return false;
+    if (isAnyModalOpen()) return false;
+    if (e.pointerType !== 'touch' && e.button !== undefined && e.button !== 0) return false;
     const target = e.target;
     if (isDirectHitOnHeroFgCrystal(e.clientX, e.clientY, target)) {
+      return true;
+    }
+    if (isDirectHitOnBackgroundCrystal(e.clientX, e.clientY, target)) {
       return true;
     }
     if (target && target.closest && target.closest(UI_AND_TEXT_SELECTOR)) {
@@ -708,11 +870,31 @@
   }
 
   window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (isAnyModalOpen()) return;
     if (!shouldTriggerCrystalShockwave(e)) return;
+    if (e.pointerType === 'touch') {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.targetNx = (e.clientX / Math.max(width, 1)) * 2 - 1;
+      pointer.targetNy = (e.clientY / Math.max(height, 1)) * 2 - 1;
+      touchActive = true;
+      touchGlow = 1;
+    }
     shockwave.x = e.clientX;
     shockwave.y = e.clientY;
-    shockwave.strength = 0.85;
+    shockwave.strength = e.pointerType === 'touch' ? 0.95 : 0.85;
+  }, { passive: true });
+
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') {
+      touchActive = false;
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (e.pointerType === 'touch') {
+      touchActive = false;
+    }
   }, { passive: true });
 
   window.ObsidianCrystals = {
@@ -723,6 +905,7 @@
     },
     pause() {
       isExternallyPaused = true;
+      resetTouchState();
       stopCrystalLoop();
     },
     resume() {
@@ -732,18 +915,27 @@
   };
 
   resize();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(resize);
+  window.addEventListener('load', syncFgRect, { passive: true });
+  if (document.fonts) {
+    if (document.fonts.ready) {
+      document.fonts.ready.then(syncFgRect);
+    }
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', syncFgRect);
+    }
   }
   const siteWrapperEl = document.querySelector('.site-wrapper');
   if (siteWrapperEl) {
     const onIntroTransformEnd = (e) => {
       if (e.target === siteWrapperEl && e.propertyName === 'transform') {
         siteWrapperEl.removeEventListener('transitionend', onIntroTransformEnd);
-        resize();
+        syncFgRect();
       }
     };
     siteWrapperEl.addEventListener('transitionend', onIntroTransformEnd);
   }
-  crystalRafId = requestAnimationFrame(render);
+  // Yield one frame so initial DOM/app.js bootstrap paints cleanly before first 3D frame
+  requestAnimationFrame(() => {
+    startCrystalLoop();
+  });
 })();

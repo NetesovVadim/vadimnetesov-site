@@ -65,6 +65,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   color-scheme: dark;
 }
 
@@ -97,6 +98,11 @@ a {
 }
 
 ::selection {
+  background: transparent;
+  color: inherit;
+}
+
+::-moz-selection {
   background: transparent;
   color: inherit;
 }
@@ -160,12 +166,12 @@ a {
   opacity: 0;
   transform: translate3d(-600px, -600px, 0);
   transition: opacity 0.3s ease;
-  will-change: transform;
   contain: layout style paint;
 }
 
 body.cursor-active .cursor-ambient-light {
   opacity: 1;
+  will-change: transform;
 }
 
 /* Solid #ffffff + mix-blend-mode: difference => White on black, PITCH BLACK on white! */
@@ -183,7 +189,6 @@ body.cursor-active .cursor-ambient-light {
   opacity: 0;
   transform: translate3d(-100px, -100px, 0);
   transition: opacity 0.18s ease;
-  will-change: transform, opacity;
 }
 
 .cursor-ring::after {
@@ -195,11 +200,15 @@ body.cursor-active .cursor-ambient-light {
   background: #ffffff;
   transform: scale(0.75);
   transition: transform 0.26s var(--ease-silky);
-  will-change: transform;
 }
 
 body.cursor-active .cursor-ring {
   opacity: 1;
+  will-change: transform, opacity;
+}
+
+body.cursor-active .cursor-ring::after {
+  will-change: transform;
 }
 
 .cursor-ring.is-hovering::after {
@@ -309,8 +318,8 @@ body.page-leaving .site-wrapper {
 .glass-card {
   position: relative;
   background: var(--bg-glass-dark);
-  backdrop-filter: blur(24px) saturate(130%);
-  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: var(--border-uniform);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
   border-radius: var(--radius-lg);
@@ -570,8 +579,6 @@ body.page-leaving .site-header {
   position: relative;
   min-height: 100vh;
   padding: 178px 0 28px;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .hero-grid {
@@ -676,6 +683,7 @@ body.page-leaving .site-header {
   aspect-ratio: 1 / 1;
   border-radius: 24px;
   overflow: hidden;
+  contain: layout style paint;
   border: 1px solid rgba(255, 255, 255, 0.072);
   background: #080808;
   box-shadow: none;
@@ -701,8 +709,6 @@ body.page-leaving .site-header {
   padding-top: 82px;
   padding-bottom: 12px;
   opacity: 1;
-  transform: translate3d(0, 0, 0);
-  will-change: opacity, transform;
 }
 
 .portfolio-bridge {
@@ -761,8 +767,6 @@ body.page-leaving .site-header {
 .sections-below-hero {
   position: relative;
   margin-bottom: calc(var(--below-hero-pull) * -1);
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .section {
@@ -955,24 +959,33 @@ body.page-leaving .site-header {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: hidden;
   margin-top: 0;
   pointer-events: none;
   transition:
     grid-template-rows 0.78s var(--ease-silky),
     opacity 0.62s var(--ease-silky),
-    margin-top 0.68s var(--ease-silky);
+    margin-top 0.68s var(--ease-silky),
+    visibility 0s linear 0.78s;
 }
 
 .portfolio-drawer.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
   margin-top: 28px;
   pointer-events: auto;
+  transition:
+    grid-template-rows 0.78s var(--ease-silky),
+    opacity 0.62s var(--ease-silky),
+    margin-top 0.68s var(--ease-silky),
+    visibility 0s linear 0s;
 }
 
 .portfolio-drawer-inner {
   overflow: hidden;
   min-height: 0;
+  contain: layout style;
 }
 
 .portfolio-drawer.is-open.is-settled .portfolio-drawer-inner {
@@ -1078,6 +1091,7 @@ body.page-leaving .site-header {
   height: 100%;
   background: #060606;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 /* 100% True Original Colors & Saturation at All Times — Whole Card Scales Together on Hover */
@@ -1179,6 +1193,7 @@ body.page-leaving .site-header {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: hidden;
   margin-top: 0;
   transform: translate3d(0, -56px, 0);
   pointer-events: none;
@@ -1186,12 +1201,14 @@ body.page-leaving .site-header {
     grid-template-rows 1.15s cubic-bezier(0.65, 0, 0.35, 1),
     opacity 0.78s cubic-bezier(0.4, 0, 0.2, 1),
     margin-top 1.15s cubic-bezier(0.65, 0, 0.35, 1),
-    transform 1.15s cubic-bezier(0.65, 0, 0.35, 1);
+    transform 1.15s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s linear 1.15s;
 }
 
 .reviews-drawer.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
   margin-top: 22px;
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
@@ -1199,7 +1216,8 @@ body.page-leaving .site-header {
     grid-template-rows 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
     opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
     margin-top 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
-    transform 1.25s cubic-bezier(0.25, 0.85, 0.32, 1);
+    transform 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
+    visibility 0s linear 0s;
 }
 
 .reviews-drawer.is-open.is-settled {
@@ -1209,6 +1227,7 @@ body.page-leaving .site-header {
 .reviews-drawer-inner {
   overflow: hidden;
   min-height: 0;
+  contain: layout style;
 }
 
 .reviews-drawer.is-open.is-settled .reviews-drawer-inner {
@@ -1374,6 +1393,7 @@ body.page-leaving .site-header {
   font-weight: 700;
   color: #ffffff;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .reviewer-avatar img {
@@ -1426,7 +1446,8 @@ body.page-leaving .site-header {
   align-items: center;
   gap: 4px;
   color: var(--review-star-color, rgba(255, 255, 255, 0.94));
-  transition: color 0.3s var(--ease-silky);
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.16));
+  transition: color 0.3s var(--ease-silky), filter 0.3s var(--ease-silky);
 }
 
 .review-star-icon {
@@ -1434,17 +1455,11 @@ body.page-leaving .site-header {
   height: 15px;
   display: block;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.16));
-  transition: filter 0.3s var(--ease-silky);
 }
 
 .review-card:hover .review-stars,
 .review-card:focus-visible .review-stars {
   color: var(--review-star-yellow, var(--gold-hex));
-}
-
-.review-card:hover .review-star-icon,
-.review-card:focus-visible .review-star-icon {
   filter: drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.32));
 }
 
@@ -1614,6 +1629,7 @@ body.page-leaving .site-header {
   max-height: 0;
   opacity: 0;
   overflow: hidden;
+  contain: layout style paint;
   transition:
     max-height 0.68s var(--ease-silky),
     opacity 0.54s ease;
@@ -1689,6 +1705,12 @@ body.page-leaving .site-header {
     transform 0.32s var(--ease-silky),
     border-color 0.28s ease,
     box-shadow 0.32s ease;
+}
+
+/* Avoid nested backdrop-filter over .contacts-shell (already blurs canvas at 24px) */
+.contacts-shell .contact-plaque {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Brand tokens assigned per card; resting state remains strictly neutral without colored glow */
@@ -1838,6 +1860,8 @@ body.page-leaving .site-header {
   z-index: 2;
   margin-top: 12px;
   padding-bottom: 40px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
 }
 
 .site-footer-inner {
@@ -1935,9 +1959,7 @@ body.page-leaving .site-header {
   max-width: 100%;
   padding: 10px 14px;
   border-radius: 16px;
-  background: rgba(14, 14, 14, 0.82);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: rgba(14, 14, 14, 0.88);
   border: var(--border-uniform);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
 }
@@ -2084,6 +2106,7 @@ body.page-leaving .site-header {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  contain: layout style paint;
   background: #050505;
 }
 
@@ -2094,9 +2117,14 @@ body.page-leaving .site-header {
   height: 100%;
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  filter: brightness(1);
-  will-change: transform, opacity, filter;
   z-index: 1;
+}
+
+.modal-slide-layer.is-incoming-next,
+.modal-slide-layer.is-incoming-prev,
+.modal-slide-layer.is-leaving-next,
+.modal-slide-layer.is-leaving-prev {
+  will-change: transform, opacity;
 }
 
 .modal-slide-layer.is-active {
@@ -2223,8 +2251,6 @@ body.page-leaving .site-header {
   height: min(440px, 82vh);
   max-height: 82vh;
   background: rgba(14, 14, 14, 0.94);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   border: var(--border-uniform);
   border-radius: var(--radius-lg);
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92);
@@ -2239,6 +2265,7 @@ body.page-leaving .site-header {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .review-slide-layer {
@@ -2248,8 +2275,14 @@ body.page-leaving .site-header {
   height: 100%;
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  will-change: transform, opacity;
   z-index: 1;
+}
+
+.review-slide-layer.is-incoming-next,
+.review-slide-layer.is-incoming-prev,
+.review-slide-layer.is-leaving-next,
+.review-slide-layer.is-leaving-prev {
+  will-change: transform, opacity;
 }
 
 .review-slide-layer.is-active {
@@ -2327,12 +2360,12 @@ body.page-leaving .site-header {
 
 .review-modal-header .review-stars {
   gap: 5px;
+  filter: drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.30));
 }
 
 .review-modal-header .review-star-icon {
   width: 18px;
   height: 18px;
-  filter: drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.30));
 }
 
 .review-modal-scroll {
@@ -2414,8 +2447,6 @@ body.page-leaving .site-header {
   width: min(980px, calc(100vw - 48px));
   max-height: 86vh;
   background: rgba(14, 14, 14, 0.94);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   border: var(--border-uniform);
   border-radius: var(--radius-lg);
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92);
@@ -2494,7 +2525,18 @@ body.page-leaving .site-header {
 @media (max-width: 820px) {
   :root {
     --section-gap: 72px;
-    --below-hero-pull: 200px;
+    --below-hero-pull: 0px;
+  }
+
+  .hero-section,
+  .sections-below-hero,
+  .portfolio-bridge-wrap {
+    transform: none;
+    will-change: auto;
+  }
+
+  .sections-below-hero {
+    margin-bottom: 0;
   }
 
   /* Disable custom cursor & ambient light completely on mobile viewports */
@@ -2965,7 +3007,6 @@ body.page-leaving .site-header {
     );
     opacity: 0;
     transform: translate3d(-120%, 0, 0);
-    will-change: transform, opacity;
   }
 
   .contact-plaque--copy::after {
@@ -2979,6 +3020,33 @@ body.page-leaving .site-header {
     );
   }
 
+  .contact-icon-badge {
+    position: relative;
+  }
+
+  .contact-icon-badge > svg {
+    position: relative;
+    z-index: 1;
+  }
+
+  .contact-icon-badge::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(var(--brand-rgb), 0.88);
+    border: 1px solid rgba(var(--brand-rgb), 0.95);
+    box-shadow: 0 6px 18px rgba(var(--brand-rgb), 0.30);
+  }
+
+  .contact-plaque--copy .contact-icon-badge::before {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.10);
+  }
+
   /* Start flowing shimmer ONLY when user scrolls to #contacts OR opens #contacts-modal */
   #contacts.is-shimmer-active .contact-plaque,
   #contacts-modal.open .contact-plaque {
@@ -2987,19 +3055,14 @@ body.page-leaving .site-header {
 
   #contacts.is-shimmer-active .contact-plaque::after,
   #contacts-modal.open .contact-plaque::after {
+    will-change: transform, opacity;
     animation: mobileContactSheen 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
   }
 
-  #contacts.is-shimmer-active .contact-plaque--vk .contact-icon-badge,
-  #contacts.is-shimmer-active .contact-plaque--tg .contact-icon-badge,
-  #contacts-modal.open .contact-plaque--vk .contact-icon-badge,
-  #contacts-modal.open .contact-plaque--tg .contact-icon-badge {
-    animation: mobileContactIconWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
-  }
-
-  #contacts.is-shimmer-active .contact-plaque--copy .contact-icon-badge,
-  #contacts-modal.open .contact-plaque--copy .contact-icon-badge {
-    animation: mobileContactCopyIconWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
+  #contacts.is-shimmer-active .contact-icon-badge::before,
+  #contacts-modal.open .contact-icon-badge::before {
+    will-change: opacity;
+    animation: mobileContactIconOpacityWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
   }
 
   #contacts.is-shimmer-active .contact-plaque--vk .contact-action-tag,
@@ -3012,6 +3075,14 @@ body.page-leaving .site-header {
   #contacts.is-shimmer-active .contact-plaque--copy .contact-action-tag,
   #contacts-modal.open .contact-plaque--copy .contact-action-tag {
     animation: mobileContactCopyTagWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
+  }
+
+  /* Pause background #contacts shimmer while #contacts-modal is open */
+  body:has(#contacts-modal.open) #contacts .contact-plaque,
+  body:has(#contacts-modal.open) #contacts .contact-plaque::after,
+  body:has(#contacts-modal.open) #contacts .contact-icon-badge::before,
+  body:has(#contacts-modal.open) #contacts .contact-action-tag {
+    animation-play-state: paused;
   }
 
   /* Bottom #contacts section: horizontal card with generous vertical breathing room */
@@ -3358,6 +3429,43 @@ body.page-leaving .site-header {
 }
 
 @media (hover: none), (pointer: coarse) {
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  .majestic-tab,
+  .case-card,
+  .review-card,
+  .faq-item,
+  .faq-question,
+  .contact-plaque,
+  .btn,
+  .nav-link,
+  .hero-photo-link,
+  .portfolio-bridge,
+  .reviews-toggle-btn,
+  .modal-nav-arrow,
+  .modal-album-thumb,
+  .modal-album-action-btn {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  a:focus:not(:focus-visible),
+  button:focus:not(:focus-visible),
+  [role="button"]:focus:not(:focus-visible),
+  [role="tab"]:focus:not(:focus-visible),
+  .majestic-tab:focus:not(:focus-visible),
+  .case-card:focus:not(:focus-visible),
+  .review-card:focus:not(:focus-visible),
+  .faq-question:focus:not(:focus-visible),
+  .contact-plaque:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   .majestic-tab:active .majestic-tab-art {
     opacity: 0.78;
     filter: grayscale(0%) contrast(1) blur(0px);
@@ -3368,11 +3476,12 @@ body.page-leaving .site-header {
   .review-card .review-text,
   .review-card .reviewer-name,
   .review-card .review-card-reply-text {
-    filter: grayscale(0%);
+    filter: none;
   }
 
   .review-card .review-stars {
     color: var(--review-star-yellow, var(--gold-hex));
+    filter: drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.32));
   }
 }
 
@@ -3420,39 +3529,15 @@ body.page-leaving .site-header {
   }
 }
 
-@keyframes mobileContactIconWave {
+@keyframes mobileContactIconOpacityWave {
   0%, 52%, 100% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.10);
-    box-shadow: none;
+    opacity: 0;
   }
   13%, 38% {
-    background: rgba(var(--brand-rgb), 0.42);
-    border-color: rgba(var(--brand-rgb), 0.55);
-    box-shadow: 0 4px 12px rgba(var(--brand-rgb), 0.16);
+    opacity: 0.48;
   }
   24% {
-    background: rgba(var(--brand-rgb), 0.88);
-    border-color: rgba(var(--brand-rgb), 0.95);
-    box-shadow: 0 6px 18px rgba(var(--brand-rgb), 0.30);
-  }
-}
-
-@keyframes mobileContactCopyIconWave {
-  0%, 52%, 100% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.10);
-    box-shadow: none;
-  }
-  13%, 38% {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 4px 10px rgba(255, 255, 255, 0.06);
-  }
-  24% {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.36);
-    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.10);
+    opacity: 1;
   }
 }
 
@@ -3496,6 +3581,7 @@ body.page-leaving .site-header {
   .contact-plaque,
   .contact-plaque::after,
   .contact-plaque .contact-icon-badge,
+  .contact-plaque .contact-icon-badge::before,
   .contact-plaque .contact-action-tag {
     animation: none !important;
   }
