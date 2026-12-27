@@ -956,7 +956,7 @@
           aria-expanded="${isActive}"
           data-folder-id="${folder.id}"
         >
-          <img src="${folder.tabThumb}" alt="" class="majestic-tab-art" aria-hidden="true" draggable="false" decoding="async" fetchpriority="low" />
+          <img src="${toPortfolioThumbUrl(folder.tabThumb)}" alt="" class="majestic-tab-art" aria-hidden="true" draggable="false" decoding="async" fetchpriority="low" />
           <div class="majestic-tab-body">
             <div class="majestic-tab-title">${escapeFolderHtml(folder.name)}</div>
             <div class="majestic-tab-sub">${escapeFolderHtml(folder.subtitle)}</div>
@@ -978,15 +978,51 @@
     });
   }
 
+  const prewarmedThumbUrls = new Set();
+
+  function toPortfolioThumbUrl(url) {
+    if (typeof url === 'string' && url.startsWith('./portfolio/')) {
+      return url.replace('./portfolio/', './portfolio-thumbs/');
+    }
+    return url;
+  }
+
+  function prewarmThumbUrl(url, onDone) {
+    const thumb = toPortfolioThumbUrl(url);
+    if (!thumb || prewarmedThumbUrls.has(thumb)) return false;
+    prewarmedThumbUrls.add(thumb);
+    const img = new Image();
+    img.decoding = 'async';
+    if ('fetchPriority' in img) img.fetchPriority = 'low';
+    if (typeof onDone === 'function') {
+      img.onload = onDone;
+      img.onerror = onDone;
+    }
+    img.src = thumb;
+    return true;
+  }
+
+  function prewarmFolderThumbs(folderId) {
+    if (!folderId) return;
+    PORTFOLIO_ITEMS.forEach((item) => {
+      if (item.folderId !== folderId) return;
+      if (item.imageUrl) prewarmThumbUrl(item.imageUrl);
+      if (Array.isArray(item.albumSlides)) {
+        item.albumSlides.slice(1, 5).forEach(prewarmThumbUrl);
+      }
+    });
+  }
+
   function buildPortfolioCardHTML(item, idx, gridCols) {
     const folderMeta = FOLDER_MAP[item.folderId] || PORTFOLIO_FOLDERS[0];
     const fmt = resolveItemFormat(item, folderMeta);
     const isContain = item.wideContain || fmt.fit === 'contain';
     const lowPriorityLimit = gridCols === 2 ? 4 : gridCols === 5 ? 10 : 8;
-    const lowPriorityAttr = idx >= lowPriorityLimit ? ' fetchpriority="low"' : '';
+    const isImmediate = idx < lowPriorityLimit;
+    const loadingAttr = isImmediate ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low"';
     const safeTitle = escapeFolderHtml(item.title);
     const previewMedia = item.imageUrl
-      ? `<img src="${item.imageUrl}" alt="${safeTitle}" class="${isContain ? 'wide-banner-showcase' : ''}" draggable="false" loading="lazy" decoding="async"${lowPriorityAttr} />`
+      ? `<img src="${toPortfolioThumbUrl(item.imageUrl)}" alt="${safeTitle}" class="${isContain ? 'wide-banner-showcase' : ''}" draggable="false" decoding="async"${loadingAttr} />`
       : item.svg;
     const delaySec = (Math.min(idx % PORTFOLIO_BATCH_SIZE, 11) * 0.065).toFixed(3);
     const colSpan = item.colSpan && item.colSpan > 1 ? Math.min(item.colSpan, gridCols) : 1;
@@ -1000,7 +1036,7 @@
             const remaining = albumSlides.length - 5;
             const showMore = i === 3 && remaining > 0;
             return `<div class="case-album-mini" data-album-slide-index="${slideIdx}">
-              <img src="${slideUrl}" alt="" loading="lazy" decoding="async" draggable="false" />
+              <img src="${toPortfolioThumbUrl(slideUrl)}" alt="" loading="lazy" decoding="async" draggable="false" />
               ${showMore ? `<span class="case-album-more">+${remaining + 1}</span>` : ''}
             </div>`;
           }).join('')}
@@ -1237,6 +1273,16 @@
     }
   });
 
+  function handleTabIntentPrewarm(e) {
+    const btn = e.target.closest?.('.majestic-tab');
+    if (btn && btn.dataset.folderId) {
+      prewarmFolderThumbs(btn.dataset.folderId);
+    }
+  }
+  foldersGrid?.addEventListener('pointerenter', handleTabIntentPrewarm, true);
+  foldersGrid?.addEventListener('pointerdown', handleTabIntentPrewarm, { passive: true });
+  foldersGrid?.addEventListener('focusin', handleTabIntentPrewarm);
+
   // -------------------------------------------------------------------------
   // 5. Minimalist Fullscreen Lightbox Modal with Seamless Dual-Layer Slide
   // -------------------------------------------------------------------------
@@ -1265,11 +1311,16 @@
     const fmt = resolveItemFormat(item, folderMeta);
     const isContain = item.wideContain || fmt.fit === 'contain';
     const srcUrl = overrideImageUrl || item.imageUrl;
-    return srcUrl
-      ? `<div style="width:100%;height:100%;display:grid;place-items:center;padding:${isContain ? '20px' : '0'};background:#050505;">
-           <img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" style="width:100%;height:100%;object-fit:${isContain ? 'contain' : 'cover'};" />
-         </div>`
-      : item.svg;
+    if (!srcUrl) return item.svg;
+    const thumbUrl = toPortfolioThumbUrl(srcUrl);
+    const safeCssThumbUrl = encodeURI(thumbUrl).replace(/['"()\\]/g, (ch) => `%${ch.charCodeAt(0).toString(16)}`);
+    const bgFit = isContain ? 'contain' : 'cover';
+    const bgStyle = isContain
+      ? 'background:#050505;'
+      : `background:#050505 url('${safeCssThumbUrl}') center/${bgFit} no-repeat;`;
+    return `<div style="width:100%;height:100%;display:grid;place-items:center;padding:${isContain ? '20px' : '0'};${bgStyle}">
+           <img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" style="width:100%;height:100%;object-fit:${bgFit};" />
+         </div>`;
   }
 
   function prewarmModalNeighbors(currentItem) {
@@ -1341,7 +1392,7 @@
           data-modal-album-slide="${idx}"
           aria-label="Слайд ${idx + 1} из ${slides.length}"
         >
-          <img src="${url}" alt="" decoding="async" draggable="false" />
+          <img src="${toPortfolioThumbUrl(url)}" alt="" decoding="async" draggable="false" />
         </button>
       `)
       .join('');
@@ -3121,13 +3172,47 @@
     window.scrollTo(0, 0);
   }
 
+  function prewarmAllPortfolioThumbs() {
+    const queue = [];
+    PORTFOLIO_FOLDERS.forEach((folder) => {
+      PORTFOLIO_ITEMS.forEach((item) => {
+        if (item.folderId !== folder.id) return;
+        if (item.imageUrl) queue.push(item.imageUrl);
+        if (Array.isArray(item.albumSlides)) {
+          item.albumSlides.slice(1, 5).forEach((s) => queue.push(s));
+        }
+      });
+    });
+    let qIdx = 0;
+    const CONCURRENCY = 3;
+    function pump() {
+      const next = () => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(pump, { timeout: 500 });
+        } else {
+          setTimeout(pump, 30);
+        }
+      };
+      while (qIdx < queue.length) {
+        const url = queue[qIdx++];
+        if (prewarmThumbUrl(url, next)) return;
+      }
+    }
+    for (let i = 0; i < CONCURRENCY; i++) {
+      pump();
+    }
+  }
+
   function prewarmVisibleImages() {
     const imgs = Array.from(
       document.querySelectorAll('.majestic-tab-art, #reviews-grid .reviewer-avatar img')
     );
     let idx = 0;
     function decodeNext() {
-      if (idx >= imgs.length) return;
+      if (idx >= imgs.length) {
+        prewarmAllPortfolioThumbs();
+        return;
+      }
       const img = imgs[idx++];
       if (img.loading === 'lazy') img.loading = 'eager';
       const scheduleNext = () => {
