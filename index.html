@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Вадим Нетёсов — Пилю дизайн</title>
+  <meta name="description" content="Вадим Нетёсов — оформление соцсетей, YouTube-каналов, превью, рекламных баннеров и аватарок." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Strictly 4 font variations across the entire site: Unbounded 800 + Manrope 400 / 500 / 700 -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="./assets/vadim-avatar.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="./styles.css" />
+  <noscript>
+    <style>
+      .page-veil { display: none !important; }
+      .site-wrapper, .site-header { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <!-- Smooth Page Entrance / Reload Veil -->
+  <div class="page-veil" id="page-veil" aria-hidden="true"></div>
+
+  <!-- Pure Neutral Carbon Grid & Vignette -->
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Global Atmospheric Cursor Background Illumination -->
+  <div class="cursor-ambient-light" id="cursor-ambient-light" aria-hidden="true"></div>
+
+  <!-- Permanently Enabled Real-Time 3D Obsidian Crystals (Depth-Graded Brightness) -->
+  <canvas id="crystal-canvas" aria-hidden="true"></canvas>
+
+  <!-- Litvitskyi-Style White Contrast-Inverting Cursor (Turns Black on White Objects) -->
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Airy Smoked Black-Glass Header (Uniform 1px Border, Neutral Tabs on Hero) -->
+  <header class="site-header" id="site-header">
+    <div class="header-pill spotlight-surface">
+      <nav class="main-nav" aria-label="Навигация">
+        <a href="#portfolio" class="nav-link js-smooth-scroll" draggable="false">Портфолио</a>
+        <a href="#reviews" class="nav-link js-smooth-scroll" draggable="false">Отзывы</a>
+        <a href="#faq-section" class="nav-link js-smooth-scroll" draggable="false">FAQ</a>
+      </nav>
+      <button type="button" class="btn btn-header-cta" id="header-contacts-btn">
+        <span class="btn-label">Обсудить проект</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-wrapper" id="top">
+    <!-- ====================================================================
+         1. HERO SECTION (CALM TYPOGRAPHY, NO PHOTO SHADOW, FOREGROUND CRYSTAL)
+         ==================================================================== -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-overline">Вадим Нетёсов</p>
+
+            <div class="hero-title-stage">
+              <h1 class="hero-title">Пилю<br/>дизайн</h1>
+              <!-- Foreground 3D Crystal floating in front of headline for physical depth -->
+              <canvas id="hero-fg-crystal" class="hero-fg-crystal" width="264" height="264" aria-hidden="true"></canvas>
+            </div>
+
+            <!-- Clean Buttons: Smooth White-to-Black Hover Inversion + Smoked Glass Secondary -->
+            <div class="hero-cta-row">
+              <a href="#portfolio" class="btn btn-primary js-smooth-scroll" draggable="false">
+                <span class="btn-label">Смотреть портфолио</span>
+              </a>
+              <a href="#contacts" class="btn btn-glass-accent spotlight-surface spotlight-compact js-smooth-scroll" draggable="false">
+                <span class="btn-label">Связаться со мной</span>
+              </a>
+            </div>
+
+            <!-- Airy Metrics: Unbounded Numbers + Calm Manrope Captions -->
+            <div class="hero-metrics-strip" aria-label="Опыт в цифрах">
+              <div class="metric-col">
+                <div class="metric-number"><span class="counter" data-target="3">0</span>+</div>
+                <div class="metric-caption">года опыта</div>
+              </div>
+              <div class="metric-col">
+                <div class="metric-number"><span class="counter" data-target="1400">0</span>+</div>
+                <div class="metric-caption">выполненных работ</div>
+              </div>
+              <div class="metric-col">
+                <div class="metric-number"><span class="counter" data-target="100">0</span>+</div>
+                <div class="metric-caption">отзывов клиентов</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimalist Single-Edge Static Square Photo (Shadow Removed, Click -> Contacts) -->
+          <div class="hero-portrait-col">
+            <a
+              href="#contacts"
+              class="hero-photo-link js-smooth-scroll"
+              aria-label="Перейти к контактам Вадима Нетёсова"
+              draggable="false"
+            >
+              <img
+                src="./assets/vadim-avatar.jpg"
+                alt="Вадим Нетёсов"
+                class="hero-minimal-photo"
+                id="hero-portrait-img"
+                width="1024"
+                height="1024"
+                fetchpriority="high"
+                decoding="async"
+                draggable="false"
+              />
+            </a>
+          </div>
+        </div>
+
+        <!-- Center Interactive Scroll-Highlighting Bridge Between Hero & Portfolio (Pure Uppercase Typography, No Plaque) -->
+        <div class="portfolio-bridge-wrap">
+          <a href="#portfolio" class="portfolio-bridge js-smooth-scroll" id="portfolio-bridge" draggable="false">
+            <span class="bridge-label">СМОТРЕТЬ ПОРТФОЛИО</span>
+            <span class="bridge-chevrons" id="bridge-chevrons" aria-hidden="true">
+              <svg class="bridge-chevron" viewBox="0 0 20 10" fill="none"><path d="M2 2L10 8L18 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="bridge-chevron" viewBox="0 0 20 10" fill="none"><path d="M2 2L10 8L18 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="bridge-chevron" viewBox="0 0 20 10" fill="none"><path d="M2 2L10 8L18 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wrapper for all sections below Hero: enables initial scroll pull-up while preserving section gaps -->
+    <div class="sections-below-hero" id="sections-below-hero">
+    <!-- ====================================================================
+         2. PORTFOLIO — SCULPTED MAJESTIC TABS + 4 WORKS PER ROW (NO CAPTIONS)
+         ==================================================================== -->
+    <section class="section" id="portfolio">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Портфолио</h2>
+        </div>
+
+        <!-- 5 Majestic-Style Interactive Category Cards (No Work Counters) -->
+        <div class="majestic-tabs-grid reveal" id="folders-grid" role="tablist" aria-label="Категории портфолио">
+          <!-- Populated dynamically in app.js -->
+        </div>
+
+        <!-- Works Grid Drawer: Closed by Default, Smoothly Expands/Switches on Tab Click -->
+        <div class="portfolio-drawer" id="portfolio-drawer" aria-hidden="true" inert>
+          <div class="portfolio-drawer-inner" id="portfolio-drawer-inner">
+            <div class="portfolio-grid" id="portfolio-grid">
+              <!-- Rendered dynamically from app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. CLIENT REVIEWS (3-PER-ROW PREVIEW GRID + EXPANDABLE DRAWER + MODAL)
+         ==================================================================== -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-header reviews-section-header reveal">
+          <h2 class="section-title">Отзывы</h2>
+          <div class="reviews-top-park" id="reviews-top-park" aria-hidden="true" inert>
+            <button
+              type="button"
+              class="btn btn-glass-accent spotlight-surface spotlight-compact reviews-toggle-btn reviews-toggle-btn--floating"
+              id="reviews-toggle-btn-top"
+              aria-expanded="true"
+              aria-controls="reviews-drawer"
+            >
+              <span class="btn-label">Свернуть отзывы</span>
+              <svg class="reviews-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="reviews-grid reveal" id="reviews-grid">
+          <!-- First 3 review preview cards rendered dynamically in app.js -->
+        </div>
+
+        <div class="reviews-drawer" id="reviews-drawer" aria-hidden="true" inert>
+          <div class="reviews-drawer-inner">
+            <div class="reviews-grid reviews-grid--more" id="reviews-drawer-grid">
+              <!-- Remaining review preview cards rendered dynamically in app.js -->
+            </div>
+          </div>
+        </div>
+
+        <div class="reviews-actions" id="reviews-actions">
+          <button
+            type="button"
+            class="btn btn-glass-accent spotlight-surface spotlight-compact reviews-toggle-btn"
+            id="reviews-toggle-btn"
+            aria-expanded="false"
+            aria-controls="reviews-drawer"
+          >
+            <span class="btn-label" id="reviews-toggle-label">Больше отзывов</span>
+            <svg class="reviews-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. FAQ SECTION (Uniform Section Spacing)
+         ==================================================================== -->
+    <section class="section" id="faq-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Частые вопросы</h2>
+        </div>
+
+        <div class="faq-list reveal" id="faq-list">
+          <!-- @FAQ_ITEMS_START -->
+          <div class="faq-col">
+            <div class="faq-item glass-card spotlight-surface">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Что нужно для старта работы?</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">Достаточно ссылки на канал или группу, а также небольшого описания задачи и пожеланий, после этого я задам уточняющие вопросы и перейдём к оформлению</div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card spotlight-surface">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Как проходит процесс оплаты?</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">Я работаю по полной предоплате
+
+Если работа объёмная, можно разделить её на несколько этапов и оплачивать по одному этапу перед его реализацией. Так например часто происходит процесс оформления групп Вк
+
+Стоимость всегда обговариваю в личных сообщениях, она зависит от сложности работы</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-col">
+            <div class="faq-item glass-card spotlight-surface">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Кто выполняет работу?</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">Все работы выполняю лично я, никому ничего не передаю и не делегирую, всё сам</div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card spotlight-surface">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Какие инструменты используются?</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">Я работаю в Фотошопе, а также использую новые инструменты и нейросети, чтобы выдавать результат как можно лучше. При этом я никогда не отдаю нейронкам всю работу, а наоборот - во всех моих работах много ручного труда</div>
+              </div>
+            </div>
+          </div>
+          <!-- @FAQ_ITEMS_END -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. CONTACTS ("ОБСУДИТЬ ПРОЕКТ" — HOVER-ONLY VK & TELEGRAM BRAND COLORS)
+         ==================================================================== -->
+    <section class="section section--contacts" id="contacts">
+      <div class="container">
+        <div class="contacts-shell glass-card spotlight-surface reveal">
+          <div class="contacts-head">
+            <h2 class="section-title">Обсудить проект</h2>
+            <p class="contacts-sub">Выбери удобный способ для прямой связи со мной</p>
+          </div>
+
+          <div class="contacts-cards-grid">
+            <a
+              href="https://vk.ru/workout_designer_vk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-plaque contact-plaque--vk spotlight-surface"
+              draggable="false"
+            >
+              <div class="contact-card-top">
+                <span class="contact-icon-badge" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M12.9 17.5C7.2 17.5 3.9 13.6 3.8 7.1H6.7C6.8 11.9 8.9 13.9 10.6 14.3V7.1H13.3V11.2C15 11 16.7 9.1 17.3 7.1H20C19.5 9.8 17.6 11.7 16.2 12.5C17.6 13.2 19.8 14.9 20.6 17.5H17.6C16.9 15.4 15.3 13.8 13.3 13.6V17.5H12.9Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="contact-action-tag"><span class="btn-label">Открыть</span></span>
+              </div>
+              <div class="contact-card-bottom">
+                <span class="contact-card-title">Группа ВКонтакте</span>
+                <span class="contact-card-handle">https://vk.ru/workout_designer_vk</span>
+              </div>
+            </a>
+
+            <a
+              href="https://t.me/WorkoutDesignManager"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-plaque contact-plaque--tg spotlight-surface"
+              draggable="false"
+            >
+              <div class="contact-card-top">
+                <span class="contact-icon-badge" aria-hidden="true">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                    <path d="M20.7 4.6L18 18.8C17.8 19.7 17.2 19.9 16.5 19.5L12.1 16.3L10 18.3C9.8 18.5 9.6 18.7 9.1 18.7L9.4 14.2L17.5 6.9C17.9 6.6 17.4 6.4 17 6.7L7 13L2.7 11.7C1.8 11.4 1.8 10.8 2.9 10.3L19.5 3.9C20.3 3.6 20.9 4.1 20.7 4.6Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="contact-action-tag"><span class="btn-label">Написать</span></span>
+              </div>
+              <div class="contact-card-bottom">
+                <span class="contact-card-title">Личка Telegram</span>
+                <span class="contact-card-handle">https://t.me/WorkoutDesignManager</span>
+              </div>
+            </a>
+
+            <button
+              type="button"
+              class="contact-plaque contact-plaque--copy spotlight-surface"
+              id="copy-tag-btn"
+            >
+              <div class="contact-card-top">
+                <span class="contact-icon-badge" aria-hidden="true">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="contact-action-tag"><span class="btn-label" id="copy-pill-label">Копировать</span></span>
+              </div>
+              <div class="contact-card-bottom">
+                <span class="contact-card-title">Скопировать тег Telegram</span>
+                <span class="contact-card-handle">WorkoutDesignManager</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer-inner">
+          <span class="site-footer-copy">© 2027 Вадим Нетёсов</span>
+        </div>
+      </div>
+    </footer>
+    </div>
+  </div>
+
+  <!-- Portfolio Work Lightbox Modal (Pure Media + Smooth Arrow Navigation) -->
+  <div class="modal-backdrop" id="case-modal" role="dialog" aria-modal="true" aria-label="Просмотр работы">
+    <button type="button" class="modal-nav-arrow modal-nav-arrow--prev" id="modal-prev-btn" aria-label="Предыдущая работа">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="modal-stage-col" id="modal-stage-col">
+      <div class="modal-dialog modal-dialog--media">
+        <div class="modal-hero" id="modal-hero">
+          <div class="modal-artwork-slot" id="modal-artwork-slot"></div>
+        </div>
+      </div>
+      <div class="modal-album-bar" id="modal-album-bar" aria-hidden="true"></div>
+    </div>
+
+    <button type="button" class="modal-nav-arrow modal-nav-arrow--next" id="modal-next-btn" aria-label="Следующая работа">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Full Client Review Modal (Smoked Black-Glass + Arrow Navigation) -->
+  <div class="modal-backdrop" id="review-modal" role="dialog" aria-modal="true" aria-label="Полный отзыв клиента">
+    <button type="button" class="modal-nav-arrow modal-nav-arrow--prev" id="review-modal-prev-btn" aria-label="Предыдущий отзыв">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="modal-dialog modal-dialog--review">
+      <div class="review-modal-stage" id="review-modal-stage">
+        <!-- Populated dynamically with directional slide layers in app.js -->
+      </div>
+    </div>
+
+    <button type="button" class="modal-nav-arrow modal-nav-arrow--next" id="review-modal-next-btn" aria-label="Следующий отзыв">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Header "Обсудить проект" Contacts Modal -->
+  <div class="modal-backdrop" id="contacts-modal" role="dialog" aria-modal="true" aria-labelledby="contacts-modal-title">
+    <div class="modal-dialog modal-dialog--contacts">
+      <div class="contacts-modal-body">
+        <div class="contacts-head">
+          <h2 class="section-title" id="contacts-modal-title">Обсудить проект</h2>
+          <p class="contacts-sub">Выбери удобный способ для прямой связи со мной</p>
+        </div>
+
+        <div class="contacts-cards-grid">
+          <a
+            href="https://vk.ru/workout_designer_vk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-plaque contact-plaque--vk spotlight-surface"
+            draggable="false"
+          >
+            <div class="contact-card-top">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M12.9 17.5C7.2 17.5 3.9 13.6 3.8 7.1H6.7C6.8 11.9 8.9 13.9 10.6 14.3V7.1H13.3V11.2C15 11 16.7 9.1 17.3 7.1H20C19.5 9.8 17.6 11.7 16.2 12.5C17.6 13.2 19.8 14.9 20.6 17.5H17.6C16.9 15.4 15.3 13.8 13.3 13.6V17.5H12.9Z" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="contact-action-tag"><span class="btn-label">Открыть</span></span>
+            </div>
+            <div class="contact-card-bottom">
+              <span class="contact-card-title">Группа ВКонтакте</span>
+              <span class="contact-card-handle">https://vk.ru/workout_designer_vk</span>
+            </div>
+          </a>
+
+          <a
+            href="https://t.me/WorkoutDesignManager"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-plaque contact-plaque--tg spotlight-surface"
+            draggable="false"
+          >
+            <div class="contact-card-top">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                  <path d="M20.7 4.6L18 18.8C17.8 19.7 17.2 19.9 16.5 19.5L12.1 16.3L10 18.3C9.8 18.5 9.6 18.7 9.1 18.7L9.4 14.2L17.5 6.9C17.9 6.6 17.4 6.4 17 6.7L7 13L2.7 11.7C1.8 11.4 1.8 10.8 2.9 10.3L19.5 3.9C20.3 3.6 20.9 4.1 20.7 4.6Z" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="contact-action-tag"><span class="btn-label">Написать</span></span>
+            </div>
+            <div class="contact-card-bottom">
+              <span class="contact-card-title">Личка Telegram</span>
+              <span class="contact-card-handle">https://t.me/WorkoutDesignManager</span>
+            </div>
+          </a>
+
+          <button
+            type="button"
+            class="contact-plaque contact-plaque--copy spotlight-surface"
+            id="modal-copy-tag-btn"
+          >
+            <div class="contact-card-top">
+              <span class="contact-icon-badge" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="contact-action-tag"><span class="btn-label" id="modal-copy-pill-label">Копировать</span></span>
+            </div>
+            <div class="contact-card-bottom">
+              <span class="contact-card-title">Скопировать тег Telegram</span>
+              <span class="contact-card-handle">WorkoutDesignManager</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compositor-Locked Floating "Свернуть отзывы" Bar -->
+  <div class="reviews-fixed-bar" id="reviews-fixed-bar" aria-hidden="true" inert>
+    <button
+      type="button"
+      class="btn btn-glass-accent spotlight-surface spotlight-compact reviews-toggle-btn reviews-toggle-btn--floating"
+      id="reviews-toggle-btn-fixed"
+      aria-expanded="true"
+      aria-controls="reviews-drawer"
+    >
+      <span class="btn-label">Свернуть отзывы</span>
+      <svg class="reviews-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Скопировано в буфер обмена</div>
+
+  <script src="./crystals.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
