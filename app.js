@@ -899,9 +899,237 @@
   let portfolioBatchObserver = null;
   const PORTFOLIO_BATCH_SIZE = 36;
 
-  const DRAWER_EASE_OPEN = 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const DRAWER_EASE_CLOSE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  const DRAWER_EASE_FADE_OUT = 'cubic-bezier(0.4, 0, 1, 1)';
+  const DRAWER_EASE_OPEN = 'cubic-bezier(0.28, 0.08, 0.22, 1)';
+  const DRAWER_EASE_ROW = 'cubic-bezier(0.28, 0.06, 0.2, 1)';
+  const DRAWER_EASE_REVIEWS_OPEN = 'cubic-bezier(0.32, 0.04, 0.2, 1)';
+  const DRAWER_EASE_REVIEWS_ROW = 'cubic-bezier(0.32, 0.04, 0.2, 1)';
+  const DRAWER_EASE_CLOSE = 'cubic-bezier(0.32, 0.04, 0.22, 1)';
+  const DRAWER_EASE_REVIEWS_CLOSE = 'cubic-bezier(0.36, 0, 0.22, 1)';
+  const DRAWER_EASE_FADE_OUT = 'cubic-bezier(0.32, 0, 0.24, 1)';
+
+  function makeCubicBezierEasing(x1, y1, x2, y2) {
+    const sampleX = (t) => (((1 - 3 * x2 + 3 * x1) * t + (3 * x2 - 6 * x1)) * t + 3 * x1) * t;
+    const sampleDX = (t) => (3 * (1 - 3 * x2 + 3 * x1) * t + 2 * (3 * x2 - 6 * x1)) * t + 3 * x1;
+    const sampleY = (t) => (((1 - 3 * y2 + 3 * y1) * t + (3 * y2 - 6 * y1)) * t + 3 * y1) * t;
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 6; i++) {
+        const dx = sampleDX(t);
+        if (Math.abs(dx) < 1e-6) break;
+        t -= (sampleX(t) - x) / dx;
+      }
+      if (t < 0 || t > 1) {
+        let lo = 0;
+        let hi = 1;
+        t = x;
+        for (let i = 0; i < 12; i++) {
+          const sx = sampleX(t);
+          if (Math.abs(sx - x) < 1e-5) break;
+          if (sx < x) lo = t;
+          else hi = t;
+          t = (lo + hi) * 0.5;
+        }
+      }
+      return sampleY(Math.max(0, Math.min(1, t)));
+    };
+  }
+
+  const easeReviewsCloseScroll = makeCubicBezierEasing(0.36, 0, 0.22, 1);
+
+  function collectVisualRows(gridEl, cardSelector) {
+    if (!gridEl) return { rows: [], avgRowH: 180 };
+    const cards = Array.from(gridEl.querySelectorAll(cardSelector));
+    if (!cards.length) return { rows: [], avgRowH: 180 };
+    // Single batched layout read to group cards into exact visual rows (works across mobile tail rows too)
+    const rects = new Array(cards.length);
+    for (let i = 0; i < cards.length; i++) {
+      rects[i] = cards[i].getBoundingClientRect();
+    }
+    const rows = [];
+    const rowTops = [];
+    let heightSum = 0;
+    for (let i = 0; i < cards.length; i++) {
+      const top = rects[i].top;
+      let rowIdx = -1;
+      for (let r = rows.length - 1; r >= 0; r--) {
+        if (Math.abs(top - rowTops[r]) <= 14) {
+          rowIdx = r;
+          break;
+        }
+      }
+      if (rowIdx === -1) {
+        rowIdx = rows.length;
+        rows.push([]);
+        rowTops.push(top);
+        heightSum += rects[i].height;
+      }
+      rows[rowIdx].push(cards[i]);
+    }
+    const avgRowH = rows.length > 0 ? Math.max(48, heightSum / rows.length) : 180;
+    return { rows, avgRowH };
+  }
+
+  const MAX_STAGGER_ROWS = 12;
+
+  function computeRowStaggerPlan(heightPx, rowCount, isMob, isReviews = false) {
+    const safeH = Math.max(0, heightPx);
+    const safeRows = Math.max(1, rowCount);
+    const cappedRows = Math.min(safeRows, MAX_STAGGER_ROWS);
+
+    // Strictly uniform per-row cadence across every folder regardless of item count or card aspect ratio
+    const rowStepMs = isReviews ? (isMob ? 130 : 135) : 115;
+    const rowFadeDur = isReviews ? (isMob ? 780 : 760) : (isMob ? 660 : 640);
+    const lastRowStart = (cappedRows - 1) * rowStepMs;
+    const lastRowEnd = lastRowStart + rowFadeDur;
+
+    const pxPerSec = isReviews ? (isMob ? 680 : 1180) : (isMob ? 640 : 1150);
+    const baseMs = isReviews ? (isMob ? 560 : 540) : (isMob ? 420 : 380);
+    const byHeight = baseMs + (safeH / pxPerSec) * 1000;
+    const minOpen = isReviews ? (isMob ? 1050 : 1080) : (isMob ? 600 : 560);
+    const maxOpen = isReviews ? (isMob ? 1850 : 1820) : (isMob ? 1720 : 1680);
+    const drawerDur = Math.round(
+      Math.max(minOpen, Math.min(maxOpen, Math.max(byHeight, lastRowStart + Math.round(rowFadeDur * 0.92))))
+    );
+    return { drawerDur, rowStepMs, rowFadeDur, lastRowEnd };
+  }
+
+  function computeSwitchHeightDuration(deltaAbsPx) {
+    const safeD = Math.max(0, deltaAbsPx);
+    return Math.round(Math.max(540, Math.min(1380, 400 + (safeD / 1150) * 1000)));
+  }
+
+  function computeDrawerCloseDuration(heightPx, isMob, isReviews = false) {
+    const safeH = Math.max(0, heightPx);
+    if (isReviews) {
+      const base = isMob ? 480 : 500;
+      const pxPerSec = isMob ? 1320 : 1800;
+      return Math.round(Math.max(isMob ? 780 : 840, Math.min(isMob ? 1320 : 1380, base + (safeH / pxPerSec) * 1000)));
+    }
+    const base = isMob ? 320 : 290;
+    const pxPerSec = isMob ? 880 : 1520;
+    return Math.round(Math.max(isMob ? 460 : 420, Math.min(isMob ? 1180 : 1100, base + (safeH / pxPerSec) * 1000)));
+  }
+
+  function snapshotCardPoses(gridEl, cardSelector) {
+    if (!gridEl) return [];
+    const cards = gridEl.querySelectorAll(cardSelector);
+    if (!cards.length) return [];
+    const poses = new Array(cards.length);
+    for (let i = 0; i < cards.length; i++) {
+      const el = cards[i];
+      const cs = getComputedStyle(el);
+      const op = parseFloat(cs.opacity);
+      const tr = cs.transform;
+      poses[i] = {
+        el,
+        opacity: Number.isFinite(op) ? op : 1,
+        transform: tr && tr !== 'none' ? tr : 'translate3d(0, 0px, 0)'
+      };
+    }
+    return poses;
+  }
+
+  function animateSnapshotIn(cardPoses, duration, animsOut) {
+    if (!cardPoses || !cardPoses.length) return;
+    const dur = Math.max(180, Math.round(duration * 0.78));
+    for (let i = 0; i < cardPoses.length; i++) {
+      const p = cardPoses[i];
+      if (p.opacity >= 0.99 && p.transform === 'translate3d(0, 0px, 0)') continue;
+      animsOut.push(
+        p.el.animate(
+          [
+            { opacity: p.opacity, transform: p.transform },
+            { opacity: 1, transform: 'translate3d(0, 0px, 0)' }
+          ],
+          { duration: dur, easing: DRAWER_EASE_ROW, fill: 'forwards' }
+        )
+      );
+    }
+  }
+
+  function animateSnapshotOut(cardPoses, duration, isMob, animsOut, easingStr) {
+    if (!cardPoses || !cardPoses.length) return;
+    const fadeDur = Math.max(200, Math.round(duration * 0.74));
+    const liftPx = isMob ? -8 : -10;
+    for (let i = 0; i < cardPoses.length; i++) {
+      const p = cardPoses[i];
+      if (p.opacity <= 0.01) {
+        animsOut.push(
+          p.el.animate([{ opacity: 0 }, { opacity: 0 }], { duration, fill: 'forwards' })
+        );
+      } else {
+        animsOut.push(
+          p.el.animate(
+            [
+              { opacity: p.opacity, transform: p.transform },
+              { opacity: 0, transform: `translate3d(0, ${liftPx}px, 0)` }
+            ],
+            { duration: fadeDur, easing: easingStr, fill: 'forwards' }
+          )
+        );
+      }
+    }
+  }
+
+  function animateRowsStaggerIn(rows, plan, isMob, animsOut, isReviews = false) {
+    let lastAnim = null;
+    if (!rows || !rows.length) return lastAnim;
+    const yOffset = isReviews ? (isMob ? 22 : 26) : (isMob ? 20 : 24);
+    const startScale = isReviews ? 0.985 : (isMob ? 0.982 : 0.978);
+    const rowEase = isReviews ? DRAWER_EASE_REVIEWS_ROW : DRAWER_EASE_ROW;
+    const maxIdx = MAX_STAGGER_ROWS - 1;
+    for (let r = 0; r < rows.length; r++) {
+      const delay = Math.min(r, maxIdx) * plan.rowStepMs;
+      const row = rows[r];
+      for (let c = 0; c < row.length; c++) {
+        const anim = row[c].animate(
+          [
+            { opacity: 0, transform: `translate3d(0, ${yOffset}px, 0) scale(${startScale})` },
+            { opacity: 1, transform: 'translate3d(0, 0px, 0) scale(1)' }
+          ],
+          {
+            duration: plan.rowFadeDur,
+            delay,
+            easing: rowEase,
+            fill: 'both'
+          }
+        );
+        animsOut.push(anim);
+        lastAnim = anim;
+      }
+    }
+    return lastAnim;
+  }
+
+  function animateRowsStaggerOut(rows, duration, isMob, animsOut, easingStr) {
+    if (!rows || rows.length <= 1) return;
+    const totalRows = rows.length;
+    const spread = Math.min(isMob ? 240 : 260, Math.round(duration * 0.28));
+    const fadeDur = Math.max(220, Math.round(duration * 0.56));
+    const liftPx = isMob ? -8 : -10;
+    for (let r = 0; r < totalRows; r++) {
+      const revIdx = totalRows - 1 - r;
+      const delay = totalRows > 1 ? Math.round((revIdx / (totalRows - 1)) * spread) : 0;
+      const row = rows[r];
+      for (let c = 0; c < row.length; c++) {
+        const anim = row[c].animate(
+          [
+            { opacity: 1, transform: 'translate3d(0, 0px, 0)' },
+            { opacity: 0, transform: `translate3d(0, ${liftPx}px, 0)` }
+          ],
+          {
+            duration: fadeDur,
+            delay,
+            easing: easingStr,
+            fill: 'forwards'
+          }
+        );
+        animsOut.push(anim);
+      }
+    }
+  }
 
   let activePortfolioAnims = [];
   let activePortfolioBelowEls = [];
@@ -1508,13 +1736,30 @@
       return;
     }
 
-    const slidePx = isMob ? 20 : 24;
-    const hasCustomStart = Boolean(initialPose && initialPose.startMaskY < 0 && initialPose.startMaskY > -H);
+    const hasCustomStart = Boolean(initialPose && initialPose.startMaskY <= 0 && initialPose.startMaskY > -H);
+    const customCardPoses = hasCustomStart ? (initialPose.cardPoses || []) : [];
+    if (
+      hasCustomStart &&
+      initialPose.startMaskY >= -0.5 &&
+      initialPose.startOpacity >= 0.99 &&
+      customCardPoses.every((p) => p.opacity >= 0.99 && p.transform === 'translate3d(0, 0px, 0)')
+    ) {
+      portfolioDrawer.classList.remove('is-animating');
+      portfolioDrawer.classList.add('is-settled');
+      spotlightRectsDirty = true;
+      return;
+    }
+
+    const { rows } = hasCustomStart
+      ? { rows: [] }
+      : collectVisualRows(portfolioGrid, '.case-card');
+    const plan = computeRowStaggerPlan(H, rows.length, isMob, false);
+
     const startMaskY = hasCustomStart ? initialPose.startMaskY : -H;
-    const startInnerY = hasCustomStart ? initialPose.startInnerY : H - slidePx;
-    const startOpacity = hasCustomStart ? initialPose.startOpacity : 0;
-    const remainRatio = Math.max(0.2, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
-    const duration = Math.round((isMob ? 860 : 940) * remainRatio);
+    const startInnerY = hasCustomStart ? initialPose.startInnerY : H;
+    const startOpacity = hasCustomStart ? initialPose.startOpacity : 1;
+    const remainRatio = Math.max(0.24, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
+    const drawerDur = hasCustomStart ? Math.round(plan.drawerDur * remainRatio) : plan.drawerDur;
     const belowEls = getElementsBelowPortfolioDrawer();
     activePortfolioBelowEls = belowEls;
     isPortfolioAnimating = true;
@@ -1537,7 +1782,7 @@
     readyPromise.then(() => {
       if (token !== folderSwitchToken || activeFolderId === null) return;
       const anims = [];
-      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+      const opts = { duration: drawerDur, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
 
       const maskAnim = portfolioDrawerMask.animate(
         [
@@ -1558,12 +1803,18 @@
         )
       );
 
-      anims.push(
-        portfolioDrawerInner.animate(
-          [{ opacity: startOpacity }, { opacity: 1 }],
-          { duration: Math.round(duration * 0.76), easing: DRAWER_EASE_CLOSE, fill: 'forwards' }
-        )
-      );
+      if (hasCustomStart && startOpacity < 0.999) {
+        anims.push(
+          portfolioDrawerInner.animate(
+            [{ opacity: startOpacity }, { opacity: 1 }],
+            { duration: Math.round(drawerDur * 0.72), easing: DRAWER_EASE_OPEN, fill: 'forwards' }
+          )
+        );
+      }
+
+      if (hasCustomStart && customCardPoses.length) {
+        animateSnapshotIn(customCardPoses, drawerDur, anims);
+      }
 
       for (let i = 0; i < belowEls.length; i++) {
         anims.push(
@@ -1577,6 +1828,10 @@
         );
       }
 
+      const lastRowAnim = !hasCustomStart ? animateRowsStaggerIn(rows, plan, isMob, anims) : null;
+      const totalDuration = !hasCustomStart ? Math.max(drawerDur, plan.lastRowEnd) : drawerDur;
+      const finishAnim = !hasCustomStart && lastRowAnim && plan.lastRowEnd > drawerDur ? lastRowAnim : maskAnim;
+
       // Clear temporary inline pose while WAAPI holds the composited keyframes
       portfolioDrawerMask.style.transform = '';
       portfolioDrawerInner.style.transform = '';
@@ -1587,10 +1842,10 @@
 
       activePortfolioAnims = anims;
       if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
-        syncReviewsFloatFor(duration + 60);
+        syncReviewsFloatFor(totalDuration + 60);
       }
 
-      maskAnim.onfinish = () => {
+      finishAnim.onfinish = () => {
         if (token !== folderSwitchToken) return;
         for (let i = 0; i < anims.length; i++) {
           try { anims[i].cancel(); } catch (_) {}
@@ -1624,9 +1879,13 @@
     const effectiveOldH = wasAnimating
       ? Math.max(0, (curMinH || rawOldH) + (curMinH ? curBelowY : curMaskY))
       : rawOldH;
+    const shouldSnapshotCards =
+      wasAnimating && (activeFolderId === folderId || (activeFolderId === null && curRenderedFolderId === folderId));
+    const curCardPoses = shouldSnapshotCards ? snapshotCardPoses(portfolioGrid, '.case-card') : [];
 
     // Clicking the currently open tab smoothly closes it via 100% GPU compositor animation
     if (activeFolderId === folderId) {
+      const closingRows = wasAnimating ? [] : collectVisualRows(portfolioGrid, '.case-card').rows;
       disconnectPortfolioBatchObserver();
       cancelPortfolioAnimations(false);
 
@@ -1668,8 +1927,8 @@
 
       const startBelowY = curMinH > 0 ? (curMinH + curBelowY) - H : curMaskY;
       const openRatio = Math.max(0.15, Math.min(1, 1 + curMaskY / Math.max(1, H)));
-      const duration = Math.round((isMob ? 660 : 740) * openRatio);
-      const slidePx = isMob ? 16 : 20;
+      const duration = Math.round(computeDrawerCloseDuration(H, isMob, false) * openRatio);
+      const slidePx = isMob ? 14 : 18;
       const belowEls = getElementsBelowPortfolioDrawer();
       activePortfolioBelowEls = belowEls;
       isPortfolioAnimating = true;
@@ -1692,12 +1951,25 @@
       anims.push(
         portfolioDrawerInner.animate(
           [
-            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
-            { transform: `translate3d(0, ${(H - slidePx).toFixed(2)}px, 0)`, opacity: 0 }
+            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)` },
+            { transform: `translate3d(0, ${(H - slidePx).toFixed(2)}px, 0)` }
           ],
           opts
         )
       );
+
+      anims.push(
+        portfolioDrawerInner.animate(
+          [{ opacity: curOpacity }, { opacity: 0 }],
+          { duration: Math.round(duration * 0.86), easing: DRAWER_EASE_CLOSE, fill: 'forwards' }
+        )
+      );
+
+      if (wasAnimating && curCardPoses.length) {
+        animateSnapshotOut(curCardPoses, duration, isMob, anims, DRAWER_EASE_CLOSE);
+      } else if (closingRows.length > 1) {
+        animateRowsStaggerOut(closingRows, duration, isMob, anims, DRAWER_EASE_CLOSE);
+      }
 
       for (let i = 0; i < belowEls.length; i++) {
         anims.push(
@@ -1737,7 +2009,8 @@
         runPortfolioOpenAnimation(token, isMob, {
           startMaskY: curMaskY,
           startInnerY: curInnerY,
-          startOpacity: curOpacity
+          startOpacity: curOpacity,
+          cardPoses: curCardPoses
         });
         return;
       }
@@ -1815,17 +2088,20 @@
         return;
       }
 
+      const { rows } = collectVisualRows(portfolioGrid, '.case-card');
+      // Identical row-by-row reveal cadence as initial open, decoupled from deltaH
+      const plan = computeRowStaggerPlan(newH, rows.length, false, false);
+      const heightDur = Math.abs(deltaH) > 2 ? Math.min(plan.drawerDur, computeSwitchHeightDuration(Math.abs(deltaH))) : 0;
       const belowEls = getElementsBelowPortfolioDrawer();
       activePortfolioBelowEls = belowEls;
       isPortfolioAnimating = true;
       portfolioDrawer.classList.add('is-animating');
 
-      const duration = Math.abs(deltaH) > 2 ? 820 : 620;
-      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+      const opts = { duration: heightDur, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
 
       if (deltaH > 2) {
         portfolioDrawerMask.style.transform = `translate3d(0, ${(-deltaH).toFixed(2)}px, 0)`;
-        portfolioDrawerInner.style.transform = `translate3d(0, ${(deltaH - 18).toFixed(2)}px, 0)`;
+        portfolioDrawerInner.style.transform = `translate3d(0, ${deltaH.toFixed(2)}px, 0)`;
         portfolioDrawerInner.style.opacity = '0';
         for (let i = 0; i < belowEls.length; i++) {
           belowEls[i].style.willChange = 'transform';
@@ -1833,13 +2109,11 @@
         }
       } else if (deltaH < -2) {
         portfolioDrawer.style.minHeight = `${oldH}px`;
-        portfolioDrawerInner.style.transform = 'translate3d(0, 14px, 0)';
         portfolioDrawerInner.style.opacity = '0';
         for (let i = 0; i < belowEls.length; i++) {
           belowEls[i].style.willChange = 'transform';
         }
       } else {
-        portfolioDrawerInner.style.transform = 'translate3d(0, 14px, 0)';
         portfolioDrawerInner.style.opacity = '0';
       }
 
@@ -1860,16 +2134,10 @@
           anims.push(
             portfolioDrawerInner.animate(
               [
-                { transform: `translate3d(0, ${(deltaH - 18).toFixed(2)}px, 0)` },
+                { transform: `translate3d(0, ${deltaH.toFixed(2)}px, 0)` },
                 { transform: 'translate3d(0, 0px, 0)' }
               ],
               opts
-            )
-          );
-          anims.push(
-            portfolioDrawerInner.animate(
-              [{ opacity: 0 }, { opacity: 1 }],
-              { duration: Math.round(duration * 0.76), easing: DRAWER_EASE_CLOSE, fill: 'forwards' }
             )
           );
           for (let i = 0; i < belowEls.length; i++) {
@@ -1884,35 +2152,23 @@
             );
           }
         } else if (deltaH < -2) {
-          primaryAnim = portfolioDrawerInner.animate(
-            [
-              { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
-              { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
-            ],
-            opts
-          );
-          anims.push(primaryAnim);
           for (let i = 0; i < belowEls.length; i++) {
-            anims.push(
-              belowEls[i].animate(
-                [
-                  { transform: 'translate3d(0, 0px, 0)' },
-                  { transform: `translate3d(0, ${deltaH.toFixed(2)}px, 0)` }
-                ],
-                opts
-              )
+            const bAnim = belowEls[i].animate(
+              [
+                { transform: 'translate3d(0, 0px, 0)' },
+                { transform: `translate3d(0, ${deltaH.toFixed(2)}px, 0)` }
+              ],
+              opts
             );
+            anims.push(bAnim);
+            if (!primaryAnim) primaryAnim = bAnim;
           }
-        } else {
-          primaryAnim = portfolioDrawerInner.animate(
-            [
-              { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
-              { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
-            ],
-            opts
-          );
-          anims.push(primaryAnim);
         }
+
+        const lastRowAnim = animateRowsStaggerIn(rows, plan, false, anims, false);
+        const totalDuration = Math.max(heightDur, plan.lastRowEnd);
+        const finishAnim =
+          !primaryAnim || (lastRowAnim && plan.lastRowEnd >= heightDur) ? (lastRowAnim || primaryAnim) : primaryAnim;
 
         portfolioDrawerMask.style.transform = '';
         portfolioDrawerInner.style.transform = '';
@@ -1921,12 +2177,26 @@
           belowEls[i].style.transform = '';
         }
 
-        activePortfolioAnims = anims;
-        if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
-          syncReviewsFloatFor(duration + 60);
+        if (!finishAnim) {
+          portfolioDrawer.style.minHeight = '';
+          activePortfolioAnims = [];
+          clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, belowEls);
+          activePortfolioBelowEls = [];
+          isPortfolioAnimating = false;
+          portfolioDrawer.classList.remove('is-animating');
+          if (activeFolderId !== null) {
+            portfolioDrawer.classList.add('is-settled');
+            spotlightRectsDirty = true;
+          }
+          return;
         }
 
-        primaryAnim.onfinish = () => {
+        activePortfolioAnims = anims;
+        if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
+          syncReviewsFloatFor(totalDuration + 60);
+        }
+
+        finishAnim.onfinish = () => {
           if (token !== folderSwitchToken) return;
           portfolioDrawer.style.minHeight = '';
           for (let i = 0; i < anims.length; i++) {
@@ -1952,11 +2222,11 @@
 
     isPortfolioAnimating = true;
     portfolioDrawer.classList.add('is-animating');
-    const fadeOutDur = isMob ? 165 : 190;
+    const fadeOutDur = isMob ? 180 : 210;
     const fadeAnim = portfolioDrawerInner.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0px, 0)' },
-        { opacity: 0, transform: `translate3d(0, ${isMob ? -8 : 10}px, 0)` }
+        { opacity: 0, transform: 'translate3d(0, -6px, 0)' }
       ],
       { duration: fadeOutDur, easing: DRAWER_EASE_FADE_OUT, fill: 'forwards' }
     );
@@ -2057,16 +2327,16 @@
     const isContain = item.wideContain || fmt.fit === 'contain';
     const srcUrl = overrideImageUrl || item.imageUrl;
     if (!srcUrl) return item.svg;
+    if (isContain) {
+      return `<div class="modal-media-contain"><img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" /></div>`;
+    }
     const isAlreadyDecoded = modalDecodedCache.has(srcUrl);
+    if (isAlreadyDecoded) {
+      return `<img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" class="modal-media-img" />`;
+    }
     const thumbUrl = toPortfolioThumbUrl(srcUrl);
     const safeCssThumbUrl = encodeURI(thumbUrl).replace(/['"()\\]/g, (ch) => `%${ch.charCodeAt(0).toString(16)}`);
-    const bgFit = isContain ? 'contain' : 'cover';
-    const bgStyle = isContain || isAlreadyDecoded
-      ? 'background:#050505;'
-      : `background:#050505 url('${safeCssThumbUrl}') center/${bgFit} no-repeat;`;
-    return `<div style="width:100%;height:100%;display:grid;place-items:center;padding:${isContain ? '20px' : '0'};${bgStyle}">
-           <img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" style="width:100%;height:100%;object-fit:${bgFit};" />
-         </div>`;
+    return `<img src="${srcUrl}" alt="${escapeFolderHtml(item.title)}" decoding="async" draggable="false" class="modal-media-img" style="background:#050505 url('${safeCssThumbUrl}') center/cover no-repeat;" />`;
   }
 
   function prewarmModalNeighbors(currentItem) {
@@ -2160,7 +2430,7 @@
     const folderMeta = FOLDER_MAP[item.folderId] || PORTFOLIO_FOLDERS[0];
     const fmt = resolveItemFormat(item, folderMeta);
     modalDialog.style.setProperty('--modal-aspect', fmt.aspect);
-    modalDialog.style.setProperty('--modal-aspect-num', fmt.ratio.toFixed(4));
+    modalDialog.style.setProperty('--modal-aspect-num', fmt.ratio.toFixed(6));
     modalDialog.classList.toggle('modal-dialog--ultrawide', Boolean(fmt.ultrawide));
   }
 
@@ -2996,6 +3266,11 @@
     clearTimeout(reviewsDrawerSettleTimer);
     if (finalizeState) {
       reviewsDrawerToken += 1;
+      cancelSmoothScroll();
+      if (reviewsFloatTransitionRaf) {
+        cancelAnimationFrame(reviewsFloatTransitionRaf);
+        reviewsFloatTransitionRaf = null;
+      }
     }
     for (let i = 0; i < activeReviewsAnims.length; i++) {
       try { activeReviewsAnims[i].cancel(); } catch (_) {}
@@ -3012,6 +3287,7 @@
           reviewsDrawer.classList.add('is-open', 'is-settled');
           reviewsDrawer.setAttribute('aria-hidden', 'false');
           reviewsDrawer.inert = false;
+          updateReviewsToggleFloat();
         } else {
           reviewsDrawer.classList.remove('is-open', 'is-settled');
           reviewsDrawer.setAttribute('aria-hidden', 'true');
@@ -3030,9 +3306,15 @@
     const token = ++reviewsDrawerToken;
     const isMob = isMobileViewport();
 
-    const curMaskY = isReviewsAnimating ? getComputedTranslateY(reviewsDrawerMask) : 0;
-    const curInnerY = isReviewsAnimating ? getComputedTranslateY(reviewsDrawerInner) : 0;
-    const curOpacity = isReviewsAnimating ? getComputedOpacity(reviewsDrawerInner) : (isOpening ? 0 : 1);
+    const wasReviewsAnimating = isReviewsAnimating;
+    const curMaskY = wasReviewsAnimating ? getComputedTranslateY(reviewsDrawerMask) : 0;
+    const curInnerY = wasReviewsAnimating ? getComputedTranslateY(reviewsDrawerInner) : 0;
+    const curOpacity = wasReviewsAnimating ? getComputedOpacity(reviewsDrawerInner) : 1;
+    const curReviewCardPoses = wasReviewsAnimating
+      ? snapshotCardPoses(reviewsDrawerGrid, '.review-card')
+      : [];
+    const closingReviewRows =
+      !isOpening && !wasReviewsAnimating ? collectVisualRows(reviewsDrawerGrid, '.review-card').rows : [];
     cancelReviewsAnimations(false);
 
     if (isOpening) {
@@ -3057,11 +3339,28 @@
         return;
       }
 
-      const startMaskY = curMaskY < 0 ? curMaskY : -H;
-      const slidePx = isMob ? 28 : 42;
-      const startInnerY = curMaskY < 0 ? curInnerY : H - slidePx;
-      const remainRatio = Math.max(0.2, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
-      const duration = Math.round((isMob ? 900 : 1050) * remainRatio);
+      const isReversing = wasReviewsAnimating && curMaskY <= 0 && curMaskY > -H;
+      if (
+        isReversing &&
+        curMaskY >= -0.5 &&
+        curOpacity >= 0.99 &&
+        curReviewCardPoses.every((p) => p.opacity >= 0.99 && p.transform === 'translate3d(0, 0px, 0)')
+      ) {
+        reviewsDrawer.classList.add('is-settled');
+        updateReviewsToggleFloat();
+        spotlightRectsDirty = true;
+        return;
+      }
+
+      const { rows } = isReversing
+        ? { rows: [] }
+        : collectVisualRows(reviewsDrawerGrid, '.review-card');
+      const plan = computeRowStaggerPlan(H, rows.length, isMob, true);
+
+      const startMaskY = isReversing ? curMaskY : -H;
+      const startInnerY = isReversing ? curInnerY : H;
+      const remainRatio = Math.max(0.24, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
+      const drawerDur = isReversing ? Math.round(plan.drawerDur * remainRatio) : plan.drawerDur;
       const belowEls = getElementsBelowReviewsDrawer();
       activeReviewsBelowEls = belowEls;
       isReviewsAnimating = true;
@@ -3070,7 +3369,7 @@
         belowEls[i].style.willChange = 'transform';
       }
 
-      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+      const opts = { duration: drawerDur, easing: DRAWER_EASE_REVIEWS_OPEN, fill: 'forwards' };
       const anims = [];
       const maskAnim = reviewsDrawerMask.animate(
         [
@@ -3084,12 +3383,25 @@
       anims.push(
         reviewsDrawerInner.animate(
           [
-            { transform: `translate3d(0, ${startInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
-            { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
+            { transform: `translate3d(0, ${startInnerY.toFixed(2)}px, 0)` },
+            { transform: 'translate3d(0, 0px, 0)' }
           ],
           opts
         )
       );
+
+      if (isReversing && curOpacity < 0.999) {
+        anims.push(
+          reviewsDrawerInner.animate(
+            [{ opacity: curOpacity }, { opacity: 1 }],
+            { duration: Math.round(drawerDur * 0.78), easing: DRAWER_EASE_REVIEWS_OPEN, fill: 'forwards' }
+          )
+        );
+      }
+
+      if (isReversing && curReviewCardPoses.length) {
+        animateSnapshotIn(curReviewCardPoses, drawerDur, anims);
+      }
 
       for (let i = 0; i < belowEls.length; i++) {
         anims.push(
@@ -3103,9 +3415,13 @@
         );
       }
 
+      const lastRowAnim = !isReversing ? animateRowsStaggerIn(rows, plan, isMob, anims, true) : null;
+      const totalDuration = !isReversing ? Math.max(drawerDur, plan.lastRowEnd) : drawerDur;
+      const finishAnim = !isReversing && lastRowAnim && plan.lastRowEnd > drawerDur ? lastRowAnim : maskAnim;
+
       activeReviewsAnims = anims;
-      syncReviewsFloatFor(duration + 60);
-      maskAnim.onfinish = () => {
+      syncReviewsFloatFor(totalDuration + 60);
+      finishAnim.onfinish = () => {
         if (token !== reviewsDrawerToken) return;
         for (let i = 0; i < anims.length; i++) {
           try { anims[i].cancel(); } catch (_) {}
@@ -3171,8 +3487,8 @@
       }
 
       const openRatio = Math.max(0.15, Math.min(1, 1 + curMaskY / Math.max(1, drawerHeight)));
-      const duration = Math.round((isMob ? 760 : 920) * openRatio);
-      const slidePx = isMob ? 24 : 36;
+      const duration = Math.round(computeDrawerCloseDuration(drawerHeight, isMob, true) * openRatio);
+      const slidePx = isMob ? 18 : 26;
       const belowEls = getElementsBelowReviewsDrawer();
       activeReviewsBelowEls = belowEls;
       isReviewsAnimating = true;
@@ -3181,7 +3497,7 @@
         belowEls[i].style.willChange = 'transform';
       }
 
-      const opts = { duration, easing: DRAWER_EASE_CLOSE, fill: 'forwards' };
+      const opts = { duration, easing: DRAWER_EASE_REVIEWS_CLOSE, fill: 'forwards' };
       const anims = [];
       const maskAnim = reviewsDrawerMask.animate(
         [
@@ -3195,12 +3511,25 @@
       anims.push(
         reviewsDrawerInner.animate(
           [
-            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
-            { transform: `translate3d(0, ${(drawerHeight - slidePx).toFixed(2)}px, 0)`, opacity: 0 }
+            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)` },
+            { transform: `translate3d(0, ${(drawerHeight - slidePx).toFixed(2)}px, 0)` }
           ],
           opts
         )
       );
+
+      anims.push(
+        reviewsDrawerInner.animate(
+          [{ opacity: curOpacity }, { opacity: 0 }],
+          { duration: Math.round(duration * 0.84), easing: DRAWER_EASE_REVIEWS_CLOSE, fill: 'forwards' }
+        )
+      );
+
+      if (wasReviewsAnimating && curReviewCardPoses.length) {
+        animateSnapshotOut(curReviewCardPoses, duration, isMob, anims, DRAWER_EASE_REVIEWS_CLOSE);
+      } else if (closingReviewRows.length > 1) {
+        animateRowsStaggerOut(closingReviewRows, duration, isMob, anims, DRAWER_EASE_REVIEWS_CLOSE);
+      }
 
       for (let i = 0; i < belowEls.length; i++) {
         anims.push(
@@ -3217,10 +3546,10 @@
       activeReviewsAnims = anims;
 
       if (targetScrollY !== null && Math.abs(targetScrollY - startY) > 12) {
-        smoothScrollToY(targetScrollY, duration, easeInOutCubic);
+        smoothScrollToY(targetScrollY, duration, easeReviewsCloseScroll);
       }
 
-      syncReviewsFloatFor(duration + 40);
+      syncReviewsFloatFor(duration + 50);
       maskAnim.onfinish = finalizeReviewsClose;
     }
   }

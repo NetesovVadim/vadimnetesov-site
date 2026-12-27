@@ -1979,12 +1979,12 @@ body.page-leaving .site-header {
 }
 
 .modal-stage-col.has-album-bar .modal-dialog {
-  width: min(1100px, calc(100vw - 176px), calc(72vh * var(--modal-aspect-num)));
+  width: min(1100px, calc(100vw - 176px), calc((72vh - 2px) * var(--modal-aspect-num) + 2px));
   max-height: 72vh;
 }
 
 .modal-stage-col.has-album-bar .modal-hero {
-  max-height: 72vh;
+  max-height: calc(72vh - 2px);
 }
 
 .modal-album-bar {
@@ -2094,9 +2094,9 @@ body.page-leaving .site-header {
 
 .modal-dialog {
   --modal-aspect: 16 / 9;
-  --modal-aspect-num: 1.7778;
+  --modal-aspect-num: 1.777778;
   position: relative;
-  width: min(1160px, calc(100vw - 176px), calc(86vh * var(--modal-aspect-num)));
+  width: min(1160px, calc(100vw - 176px), calc((86vh - 2px) * var(--modal-aspect-num) + 2px));
   max-height: 86vh;
   background: #060606;
   border: var(--border-uniform);
@@ -2129,20 +2129,49 @@ body.page-leaving .site-header {
 
 .modal-hero {
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: var(--modal-aspect);
-  max-height: 86vh;
+  max-height: calc(86vh - 2px);
   background: #050505;
   overflow: hidden;
 }
 
 .modal-artwork-slot {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   contain: layout style paint;
   background: #050505;
+}
+
+.modal-media-img {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.modal-media-contain {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #050505;
+}
+
+.modal-media-contain img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .modal-slide-layer {
@@ -2151,7 +2180,7 @@ body.page-leaving .site-header {
   width: 100%;
   height: 100%;
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   z-index: 1;
 }
 
@@ -2164,7 +2193,7 @@ body.page-leaving .site-header {
 
 .modal-slide-layer.is-active {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   transition:
     transform 0.54s cubic-bezier(0.25, 0.85, 0.35, 1),
     opacity 0.44s cubic-bezier(0.25, 0.85, 0.35, 1);
@@ -2173,21 +2202,21 @@ body.page-leaving .site-header {
 
 .modal-slide-layer.is-incoming-next {
   opacity: 0;
-  transform: translate3d(18%, 0, 0) scale(0.985);
+  transform: translate3d(16%, 0, 0);
   transition: none;
   z-index: 2;
 }
 
 .modal-slide-layer.is-incoming-prev {
   opacity: 0;
-  transform: translate3d(-18%, 0, 0) scale(0.985);
+  transform: translate3d(-16%, 0, 0);
   transition: none;
   z-index: 2;
 }
 
 .modal-slide-layer.is-leaving-next {
   opacity: 0;
-  transform: translate3d(-14%, 0, 0) scale(0.985);
+  transform: translate3d(-12%, 0, 0);
   transition:
     transform 0.54s cubic-bezier(0.25, 0.85, 0.35, 1),
     opacity 0.42s ease;
@@ -2196,7 +2225,7 @@ body.page-leaving .site-header {
 
 .modal-slide-layer.is-leaving-prev {
   opacity: 0;
-  transform: translate3d(14%, 0, 0) scale(0.985);
+  transform: translate3d(12%, 0, 0);
   transition:
     transform 0.54s cubic-bezier(0.25, 0.85, 0.35, 1),
     opacity 0.42s ease;
@@ -3304,12 +3333,12 @@ body.page-leaving .site-header {
   }
 
   .modal-stage-col.has-album-bar .modal-dialog {
-    width: min(100%, calc(54dvh * var(--modal-aspect-num)));
+    width: min(100%, calc((54dvh - 2px) * var(--modal-aspect-num) + 2px));
     max-height: 54dvh;
   }
 
   .modal-stage-col.has-album-bar .modal-hero {
-    max-height: 54dvh;
+    max-height: calc(54dvh - 2px);
   }
 
   .modal-album-bar {
@@ -3334,7 +3363,7 @@ body.page-leaving .site-header {
   }
 
   .modal-dialog {
-    width: min(100%, calc((100dvh - 172px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--modal-aspect-num)));
+    width: min(100%, calc((100dvh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--modal-aspect-num) + 2px));
     max-width: 100%;
     max-height: calc(100dvh - 172px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     transition: transform 0.32s var(--ease-silky);
@@ -3349,7 +3378,7 @@ body.page-leaving .site-header {
   }
 
   .modal-hero {
-    max-height: calc(100dvh - 172px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
   .modal-dialog.modal-dialog--ultrawide {
