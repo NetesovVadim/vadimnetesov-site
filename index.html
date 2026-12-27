@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Вадим Нетёсов — Пилю дизайн</title>
   <meta name="description" content="Вадим Нетёсов — оформление соцсетей, YouTube-каналов, превью, рекламных баннеров и аватарок." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Strictly 4 font variations across the entire site: Unbounded 800 + Manrope 400 / 500 / 700 -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@800&display=swap" /></noscript>
+  <!-- Strictly 2 local self-hosted font families: Unbounded 800 + Manrope 400 / 500 / 700 (zero FOUT) -->
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/unbounded-800-cyrillic.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/manrope-cyrillic.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/unbounded-800-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/manrope-latin.woff2" crossorigin />
   <link rel="preload" as="image" href="./assets/vadim-avatar.jpg" fetchpriority="high" />
   <link rel="stylesheet" href="./styles.css" />
   <noscript>
@@ -403,6 +403,11 @@
   <!-- Header "Обсудить проект" Contacts Modal -->
   <div class="modal-backdrop" id="contacts-modal" role="dialog" aria-modal="true" aria-labelledby="contacts-modal-title">
     <div class="modal-dialog modal-dialog--contacts">
+      <button type="button" class="modal-close modal-close--contacts" id="contacts-modal-close" aria-label="Закрыть окно контактов">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
       <div class="contacts-modal-body">
         <div class="contacts-head">
           <h2 class="section-title" id="contacts-modal-title">Обсудить проект</h2>

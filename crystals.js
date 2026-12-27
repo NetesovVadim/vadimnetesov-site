@@ -33,6 +33,7 @@
   let width = window.innerWidth;
   let height = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let fgDpr = Math.min(window.devicePixelRatio || 1, 3);
 
   let fgWidth = 264;
   let fgHeight = 264;
@@ -106,24 +107,30 @@
     fgHeight = nextFgH;
     fgRectLeft = rect.left;
     fgRectTop = rect.top + (window.scrollY || 0) + (window.__heroLiftPx || 0);
-    const targetFgPxW = Math.floor(fgWidth * dpr);
-    const targetFgPxH = Math.floor(fgHeight * dpr);
+    fgDpr = Math.min(window.devicePixelRatio || 1, 3);
+    const targetFgPxW = Math.round(fgWidth * fgDpr);
+    const targetFgPxH = Math.round(fgHeight * fgDpr);
     if (fgCanvas.width !== targetFgPxW || fgCanvas.height !== targetFgPxH) {
       fgCanvas.width = targetFgPxW;
       fgCanvas.height = targetFgPxH;
       fgHasDrawn = false;
     }
-    fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fgCtx.setTransform(fgDpr, 0, 0, fgDpr, 0, 0);
+    fgCtx.imageSmoothingEnabled = true;
     heroFgCrystal.lastScreenX = -9999;
     heroFgCrystal.lastScreenY = -9999;
   }
 
   function resize() {
     const nextW = window.innerWidth;
-    const nextH = window.innerHeight;
-    const nextDpr = Math.min(window.devicePixelRatio || 1, nextW <= 820 ? 1.5 : 2);
-    const targetPxW = Math.floor(nextW * nextDpr);
-    const targetPxH = Math.floor(nextH * nextDpr);
+    if (nextW !== width) {
+      canvas.style.height = '';
+    }
+    const canvasCssH = Math.round(canvas.getBoundingClientRect().height || 0);
+    const nextH = nextW <= 820 ? Math.max(window.innerHeight, canvasCssH) : window.innerHeight;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetPxW = Math.round(nextW * nextDpr);
+    const targetPxH = Math.round(nextH * nextDpr);
     const sizeChanged = nextW !== width || nextH !== height || nextDpr !== dpr;
 
     width = nextW;
@@ -707,19 +714,12 @@
   }
 
   let resizeRafId = null;
-  let mobileResizeTimer = null;
   window.addEventListener('resize', () => {
     const nextW = window.innerWidth;
     if (nextW <= 820 && nextW === width) {
-      // Mobile browser address-bar height resize during scroll: debounce to prevent mid-scroll GPU reallocations
-      clearTimeout(mobileResizeTimer);
-      mobileResizeTimer = setTimeout(() => {
-        mobileResizeTimer = null;
-        resize();
-      }, 160);
-      return;
+      // Mobile browser address-bar height resize during scroll: canvas is locked to 100lvh, skip GPU reallocation & crystal jump
+      if (window.innerHeight <= height) return;
     }
-    clearTimeout(mobileResizeTimer);
     if (resizeRafId) return;
     resizeRafId = requestAnimationFrame(() => {
       resizeRafId = null;

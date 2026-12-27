@@ -8,6 +8,43 @@
    - Hover-only VK & Telegram brand color highlights in Contacts
    ========================================================================== */
 
+/* Self-hosted fixed font families: Unbounded 800 + Manrope 400..700 (zero FOUT / zero external swap) */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('./assets/fonts/manrope-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('./assets/fonts/manrope-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url('./assets/fonts/unbounded-800-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url('./assets/fonts/unbounded-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --bg-black: #040404;
   --bg-glass-dark: rgba(14, 14, 14, 0.66);
@@ -72,7 +109,7 @@ html {
 body {
   background-color: var(--bg-black);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
   position: relative;
   line-height: 1.55;
@@ -244,6 +281,7 @@ body.cursor-active .cursor-ring::after {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100lvh;
   z-index: 1;
   pointer-events: none;
   contain: strict;
@@ -2244,6 +2282,10 @@ body.page-leaving .site-header {
   transform: scale(1.05);
 }
 
+.modal-close--contacts {
+  display: none;
+}
+
 /* Full Client Review Modal Dialog */
 .modal-dialog--review {
   --review-star-color: var(--gold-hex);
@@ -2529,10 +2571,33 @@ body.page-leaving .site-header {
   }
 
   .hero-section,
-  .sections-below-hero,
-  .portfolio-bridge-wrap {
+  .sections-below-hero {
     transform: none;
     will-change: auto;
+  }
+
+  .page-veil {
+    transition:
+      opacity 0.72s cubic-bezier(0.32, 0, 0.18, 1),
+      visibility 0s linear 0s;
+  }
+
+  body.page-ready .page-veil {
+    transition:
+      opacity 0.72s cubic-bezier(0.32, 0, 0.18, 1),
+      visibility 0s linear 0.72s;
+  }
+
+  .site-wrapper {
+    transform: none;
+    transition: opacity 0.64s cubic-bezier(0.32, 0, 0.18, 1);
+  }
+
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .sections-below-hero {
@@ -3251,10 +3316,32 @@ body.page-leaving .site-header {
   }
 
   .modal-dialog--contacts {
+    position: relative;
     width: min(360px, 100%);
     max-height: calc(100vh - 72px);
     max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     border-radius: 24px;
+  }
+
+  .modal-close--contacts {
+    display: grid;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 6;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-close--contacts:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.24);
   }
 
   .contacts-modal-body {
@@ -3262,6 +3349,7 @@ body.page-leaving .site-header {
   }
 
   .modal-dialog--contacts .contacts-head {
+    padding-right: 44px;
     margin-bottom: 22px;
   }
 
@@ -3445,6 +3533,7 @@ body.page-leaving .site-header {
   .portfolio-bridge,
   .reviews-toggle-btn,
   .modal-nav-arrow,
+  .modal-close,
   .modal-album-thumb,
   .modal-album-action-btn {
     -webkit-tap-highlight-color: transparent;

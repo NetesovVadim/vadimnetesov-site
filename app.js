@@ -1025,6 +1025,17 @@
     return url;
   }
 
+  let lastScrollActivityTs = 0;
+
+  function runWhenScrollIdle(fn, minIdleMs = 550) {
+    const elapsed = performance.now() - lastScrollActivityTs;
+    if (elapsed >= minIdleMs) {
+      fn();
+      return;
+    }
+    setTimeout(() => runWhenScrollIdle(fn, minIdleMs), Math.max(60, minIdleMs - elapsed + 40));
+  }
+
   function prewarmThumbUrl(url, onDone) {
     const thumb = toPortfolioThumbUrl(url);
     if (!thumb || prewarmedThumbUrls.has(thumb)) return false;
@@ -1040,7 +1051,7 @@
     return true;
   }
 
-  function prewarmThumbQueue(urls, concurrency) {
+  function prewarmThumbQueue(urls, concurrency, backgroundOnly = false) {
     let qIdx = 0;
     let activeWorkers = 0;
     function scheduleNext() {
@@ -1054,15 +1065,27 @@
         document.addEventListener('visibilitychange', onVis);
         return;
       }
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(pump, { timeout: 600 });
+      const invokePump = () => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(pump, { timeout: backgroundOnly ? 1000 : 600 });
+        } else {
+          setTimeout(pump, backgroundOnly && isMobileViewport() ? 130 : isMobileViewport() ? 64 : 36);
+        }
+      };
+      if (backgroundOnly) {
+        const gap = isMobileViewport() ? 110 : 30;
+        setTimeout(() => runWhenScrollIdle(invokePump, isMobileViewport() ? 700 : 250), gap);
       } else {
-        setTimeout(pump, isMobileViewport() ? 64 : 36);
+        invokePump();
       }
     }
     function pump() {
       if (document.hidden) {
         scheduleNext();
+        return;
+      }
+      if (backgroundOnly && performance.now() - lastScrollActivityTs < (isMobileViewport() ? 700 : 250)) {
+        runWhenScrollIdle(pump, isMobileViewport() ? 700 : 250);
         return;
       }
       while (qIdx < urls.length) {
@@ -2891,6 +2914,7 @@
   // Header "Обсудить проект" Contacts Modal
   const headerContactsBtn = document.getElementById('header-contacts-btn');
   const contactsModal = document.getElementById('contacts-modal');
+  const contactsModalCloseBtn = document.getElementById('contacts-modal-close');
 
   function openContactsModal() {
     if (!contactsModal) return;
@@ -2911,6 +2935,7 @@
   }
 
   headerContactsBtn?.addEventListener('click', openContactsModal);
+  contactsModalCloseBtn?.addEventListener('click', closeContactsModal);
   contactsModal?.addEventListener('click', (e) => {
     if (e.target === contactsModal) closeContactsModal();
   });
@@ -2963,6 +2988,7 @@
   let lastNavCheckY = -999;
   let lastChevronMask = -1;
   let lastBridgePointerDisabled = false;
+  let lastMobileBridgeRatio = -1;
   let scrollEventRafId = null;
 
   let currentBelowHeroPull = 0;
@@ -2987,6 +3013,33 @@
     return 0.35 * t + 0.65 * smooth;
   }
 
+  function updateMobileBridgeFade(scrollTop) {
+    if (!bridgeWrap) return;
+    const raw = Math.max(0, Math.min(1, scrollTop / 240));
+    const ratio = softPullEase(raw);
+    if (lastMobileBridgeRatio === ratio) return;
+    if (ratio > 0.004 && ratio < 1 && lastMobileBridgeRatio >= 0 && Math.abs(ratio - lastMobileBridgeRatio) < 0.004) return;
+    lastMobileBridgeRatio = ratio;
+
+    if (ratio <= 0.004) {
+      if (bridgeWrap.style.opacity) bridgeWrap.style.opacity = '';
+      if (bridgeWrap.style.transform) bridgeWrap.style.transform = '';
+      if (lastBridgePointerDisabled) {
+        lastBridgePointerDisabled = false;
+        bridgeWrap.style.pointerEvents = '';
+      }
+      return;
+    }
+
+    bridgeWrap.style.opacity = (1 - ratio).toFixed(3);
+    bridgeWrap.style.transform = `translate3d(0, ${(-14 * ratio).toFixed(2)}px, 0)`;
+    const disablePtr = ratio > 0.7;
+    if (disablePtr !== lastBridgePointerDisabled) {
+      lastBridgePointerDisabled = disablePtr;
+      bridgeWrap.style.pointerEvents = disablePtr ? 'none' : '';
+    }
+  }
+
   function applyBelowHeroPull(px, maxPull) {
     if (!sectionsBelowHero) return;
     if (isMobileViewport() || maxPull <= 0) {
@@ -2998,7 +3051,7 @@
         window.__heroLiftPx = 0;
         if (heroSectionEl.style.transform) heroSectionEl.style.transform = '';
       }
-      if (bridgeWrap) {
+      if (!isMobileViewport() && bridgeWrap) {
         if (bridgeWrap.style.opacity) bridgeWrap.style.opacity = '';
         if (bridgeWrap.style.transform) bridgeWrap.style.transform = '';
         if (lastBridgePointerDisabled) {
@@ -3008,6 +3061,7 @@
       }
       return;
     }
+    lastMobileBridgeRatio = -1;
     const clamped = Math.max(0, Math.min(maxPull, px));
     if (lastAppliedPullPx >= 0 && Math.abs(clamped - lastAppliedPullPx) < 0.005) return;
     lastAppliedPullPx = clamped;
@@ -3090,6 +3144,7 @@
       targetBelowHeroPull = 0;
       currentBelowHeroPull = 0;
       applyBelowHeroPull(0, 0);
+      updateMobileBridgeFade(scrollTop);
       return;
     }
     const maxPull = getBelowHeroPullPx();
@@ -3180,11 +3235,19 @@
   window.addEventListener(
     'scroll',
     () => {
+      lastScrollActivityTs = performance.now();
       if (scrollEventRafId) return;
       scrollEventRafId = requestAnimationFrame(() => {
         scrollEventRafId = null;
         onScroll(false);
       });
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    () => {
+      lastScrollActivityTs = performance.now();
     },
     { passive: true }
   );
@@ -3202,8 +3265,14 @@
         cachedIsMobile = nextWidth <= 820;
         spotlightRectsDirty = true;
 
+        // Ignore mobile address-bar height-only resize while scrolling unless floating reviews bar is active
+        if (cachedIsMobile && !widthChanged && !reviewsFloatActive) {
+          return;
+        }
+
         if (widthChanged) {
           cachedReviewsBtnHeight = 0;
+          lastMobileBridgeRatio = -1;
           syncPortfolioDrawerPosition();
         }
 
@@ -3551,7 +3620,7 @@
       }
     }
     if (!queue.length) return;
-    prewarmThumbQueue(queue, isMobileViewport() ? 2 : 3);
+    prewarmThumbQueue(queue, isMobileViewport() ? 1 : 3, true);
   }
 
   function prewarmVisibleImages() {
@@ -3560,38 +3629,42 @@
     );
     let idx = 0;
     function decodeNext() {
-      if (idx >= imgs.length) {
-        ensureExtraReviewsRendered();
-        prewarmAllPortfolioThumbs();
-        return;
-      }
-      const img = imgs[idx++];
-      if (img.loading === 'lazy') img.loading = 'eager';
-      const scheduleNext = () => {
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(decodeNext, { timeout: 600 });
-        } else {
-          setTimeout(decodeNext, 45);
+      runWhenScrollIdle(() => {
+        if (idx >= imgs.length) {
+          runWhenScrollIdle(ensureExtraReviewsRendered, isMobileViewport() ? 1400 : 400);
+          prewarmAllPortfolioThumbs();
+          return;
         }
-      };
-      if (typeof img.decode === 'function') {
-        img.decode().then(scheduleNext, scheduleNext);
-      } else {
-        scheduleNext();
-      }
+        const img = imgs[idx++];
+        if (img.loading === 'lazy') img.loading = 'eager';
+        const scheduleNext = () => {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(decodeNext, { timeout: 800 });
+          } else {
+            setTimeout(decodeNext, isMobileViewport() ? 120 : 45);
+          }
+        };
+        if (typeof img.decode === 'function') {
+          img.decode().then(scheduleNext, scheduleNext);
+        } else {
+          scheduleNext();
+        }
+      }, isMobileViewport() ? 700 : 250);
     }
     decodeNext();
   }
 
   function schedulePostLoadPrewarm() {
     const run = () => {
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(prewarmVisibleImages, { timeout: 1400 });
-      } else {
-        setTimeout(prewarmVisibleImages, 600);
-      }
+      runWhenScrollIdle(() => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(prewarmVisibleImages, { timeout: 1400 });
+        } else {
+          setTimeout(prewarmVisibleImages, 600);
+        }
+      }, isMobileViewport() ? 800 : 300);
     };
-    const delayAfterLoad = isMobileViewport() ? 1800 : 1200;
+    const delayAfterLoad = isMobileViewport() ? 2200 : 1200;
     if (document.readyState === 'complete') {
       setTimeout(run, delayAfterLoad);
     } else {
@@ -3602,7 +3675,10 @@
   function revealPage() {
     isPageLeaving = false;
     document.body.classList.remove('page-leaving');
+    let revealed = false;
     const triggerReady = () => {
+      if (revealed) return;
+      revealed = true;
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           document.body.classList.add('page-ready');
@@ -3610,16 +3686,42 @@
       });
     };
 
+    const waiters = [];
+
     const heroImg = document.getElementById('hero-portrait-img');
     if (heroImg && typeof heroImg.decode === 'function' && !heroImg.complete) {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        triggerReady();
-      };
-      heroImg.decode().then(done, done);
-      setTimeout(done, 180);
+      waiters.push(
+        Promise.race([
+          heroImg.decode().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 220))
+        ])
+      );
+    }
+
+    if (document.fonts) {
+      const fontLoads = [];
+      if (typeof document.fonts.load === 'function') {
+        fontLoads.push(document.fonts.load('800 1em Unbounded', 'АA').catch(() => {}));
+        fontLoads.push(document.fonts.load('400 1em Manrope', 'АA').catch(() => {}));
+        fontLoads.push(document.fonts.load('500 1em Manrope', 'АA').catch(() => {}));
+        fontLoads.push(document.fonts.load('700 1em Manrope', 'АA').catch(() => {}));
+      }
+      if (document.fonts.ready) {
+        fontLoads.push(document.fonts.ready.catch(() => {}));
+      }
+      if (fontLoads.length) {
+        waiters.push(
+          Promise.race([
+            Promise.all(fontLoads),
+            new Promise((resolve) => setTimeout(resolve, 650))
+          ])
+        );
+      }
+    }
+
+    if (waiters.length) {
+      Promise.all(waiters).then(triggerReady, triggerReady);
+      setTimeout(triggerReady, 700);
     } else {
       triggerReady();
     }
