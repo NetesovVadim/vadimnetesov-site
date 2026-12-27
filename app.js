@@ -4098,9 +4098,8 @@
   // 8. Counters, Neutral Header Menu on Hero, Litvitskyi Inverting Cursor & Spotlight
   // -------------------------------------------------------------------------
   function animateCounters() {
-    const isMob = isMobileViewport();
-    const delayMs = isMob ? 180 : 260;
-    const duration = isMob ? 1600 : 4200;
+    const delayMs = 260;
+    const duration = 4200;
     const counterItems = Array.from(document.querySelectorAll('.counter')).map((el) => ({
       el,
       target: Number(el.dataset.target || 0),
@@ -4108,24 +4107,9 @@
     }));
     if (!counterItems.length) return;
 
-    const finishAll = () => {
-      for (let i = 0; i < counterItems.length; i++) {
-        const item = counterItems[i];
-        if (item.lastValue !== item.target) {
-          item.lastValue = item.target;
-          item.el.textContent = item.target.toString();
-        }
-      }
-    };
-
     setTimeout(() => {
       const start = performance.now();
       function tick(now) {
-        // On mobile, if user already scrolled past Hero, finish immediately so counter DOM writes never compete with scroll
-        if (isMob && (window.scrollY || 0) > 160) {
-          finishAll();
-          return;
-        }
         const p = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - p, 1.9);
         for (let i = 0; i < counterItems.length; i++) {

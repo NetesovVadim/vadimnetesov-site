@@ -2856,6 +2856,11 @@ body.page-leaving .site-header {
     overflow-anchor: none;
   }
 
+  /* Prevent .majestic-tab CSS transform transition (0.35s) from fighting Frame-0 inversion & WAAPI glide */
+  .majestic-tabs-grid > .portfolio-drawer.is-animating ~ .majestic-tab {
+    transition: none !important;
+  }
+
   .portfolio-drawer-inner {
     padding-top: 16px;
     padding-bottom: 0;
