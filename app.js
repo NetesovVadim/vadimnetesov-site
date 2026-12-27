@@ -887,7 +887,10 @@
   // -------------------------------------------------------------------------
   const foldersGrid = document.getElementById('folders-grid');
   const portfolioDrawer = document.getElementById('portfolio-drawer');
+  const portfolioDrawerMask = document.getElementById('portfolio-drawer-mask');
+  const portfolioDrawerInner = document.getElementById('portfolio-drawer-inner');
   const portfolioGrid = document.getElementById('portfolio-grid');
+  const portfolioSectionEl = document.getElementById('portfolio');
 
   // All portfolio categories start closed by default
   let activeFolderId = null;
@@ -895,6 +898,149 @@
   let settleTimer = null;
   let portfolioBatchObserver = null;
   const PORTFOLIO_BATCH_SIZE = 36;
+
+  const DRAWER_EASE_OPEN = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const DRAWER_EASE_CLOSE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const DRAWER_EASE_FADE_OUT = 'cubic-bezier(0.4, 0, 1, 1)';
+
+  let activePortfolioAnims = [];
+  let activePortfolioBelowEls = [];
+  let isPortfolioAnimating = false;
+  let activeReviewsAnims = [];
+  let activeReviewsBelowEls = [];
+  let isReviewsAnimating = false;
+  let isBodyScrollLocked = false;
+  let crystalResumeTimer = null;
+  let folderSwitchToken = 0;
+  let reviewsDrawerToken = 0;
+
+  function isAnyDrawerAnimating() {
+    return isPortfolioAnimating || isReviewsAnimating;
+  }
+
+  function getComputedTranslateY(el) {
+    if (!el) return 0;
+    const tr = getComputedStyle(el).transform;
+    if (!tr || tr === 'none') return 0;
+    if (typeof DOMMatrixReadOnly === 'function') {
+      try {
+        return new DOMMatrixReadOnly(tr).m42 || 0;
+      } catch (_) {}
+    }
+    const m3d = tr.match(/^matrix3d\(([^)]+)\)$/);
+    if (m3d) {
+      const parts = m3d[1].split(',');
+      return parseFloat(parts[13]) || 0;
+    }
+    const m2d = tr.match(/^matrix\(([^)]+)\)$/);
+    if (m2d) {
+      const parts = m2d[1].split(',');
+      return parseFloat(parts[5]) || 0;
+    }
+    return 0;
+  }
+
+  function getComputedOpacity(el) {
+    if (!el) return 1;
+    const val = parseFloat(getComputedStyle(el).opacity);
+    return Number.isFinite(val) ? val : 1;
+  }
+
+  function getElementsBelowPortfolioDrawer() {
+    const list = [];
+    if (portfolioDrawer && portfolioDrawer.parentElement === foldersGrid) {
+      let sib = portfolioDrawer.nextElementSibling;
+      while (sib) {
+        list.push(sib);
+        sib = sib.nextElementSibling;
+      }
+    }
+    let sec = portfolioSectionEl ? portfolioSectionEl.nextElementSibling : null;
+    while (sec) {
+      list.push(sec);
+      sec = sec.nextElementSibling;
+    }
+    return list;
+  }
+
+  function clearInlineDrawerPose(maskEl, innerEl, belowEls) {
+    if (maskEl) {
+      maskEl.style.transform = '';
+      maskEl.style.willChange = '';
+    }
+    if (innerEl) {
+      innerEl.style.transform = '';
+      innerEl.style.opacity = '';
+      innerEl.style.willChange = '';
+    }
+    if (belowEls) {
+      for (let i = 0; i < belowEls.length; i++) {
+        belowEls[i].style.transform = '';
+        belowEls[i].style.willChange = '';
+      }
+    }
+  }
+
+  function cancelPortfolioAnimations(finalizeState = false) {
+    clearTimeout(switchTimer);
+    clearTimeout(settleTimer);
+    if (finalizeState) {
+      folderSwitchToken += 1;
+    }
+    for (let i = 0; i < activePortfolioAnims.length; i++) {
+      try {
+        activePortfolioAnims[i].cancel();
+      } catch (_) {}
+    }
+    activePortfolioAnims = [];
+    clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, activePortfolioBelowEls);
+    activePortfolioBelowEls = [];
+    isPortfolioAnimating = false;
+    if (portfolioDrawer) {
+      portfolioDrawer.style.minHeight = '';
+      portfolioDrawer.classList.remove('is-animating');
+      if (finalizeState) {
+        if (activeFolderId !== null) {
+          if (portfolioGrid && portfolioGrid.dataset.folderId !== activeFolderId) {
+            syncPortfolioDrawerPosition();
+            renderPortfolioItems();
+          }
+          portfolioDrawer.classList.add('is-open', 'is-settled');
+          portfolioDrawer.setAttribute('aria-hidden', 'false');
+          portfolioDrawer.inert = false;
+        } else {
+          portfolioDrawer.classList.remove('is-open', 'is-settled');
+          portfolioDrawer.setAttribute('aria-hidden', 'true');
+          portfolioDrawer.inert = true;
+          if (foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
+            foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
+          }
+          if (portfolioGrid) {
+            portfolioGrid.innerHTML = '';
+            portfolioGrid.dataset.folderId = '';
+          }
+        }
+      }
+    }
+  }
+
+  function waitBriefTopDecode(containerEl, maxCount = 6, timeoutMs = 42) {
+    if (!containerEl) return Promise.resolve();
+    const imgs = containerEl.querySelectorAll('.case-preview img');
+    const limit = Math.min(imgs.length, maxCount);
+    const pending = [];
+    for (let i = 0; i < limit; i++) {
+      const img = imgs[i];
+      if (typeof img.decode === 'function') {
+        pending.push(img.decode().catch(() => {}));
+      }
+    }
+    if (!pending.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(pending),
+      new Promise((resolve) => setTimeout(resolve, timeoutMs))
+    ]);
+  }
 
   function disconnectPortfolioBatchObserver() {
     if (portfolioBatchObserver) {
@@ -1028,9 +1174,13 @@
   let lastScrollActivityTs = 0;
   let activeFolderWarmingCount = 0;
   const prewarmedThumbImages = new Map();
-  const MAX_PREWARMED_THUMBS = 80;
+  const MAX_PREWARMED_THUMBS = 100;
 
   function runWhenScrollIdle(fn, minIdleMs = 240) {
+    if (isAnyDrawerAnimating() || isBodyScrollLocked) {
+      setTimeout(() => runWhenScrollIdle(fn, minIdleMs), 140);
+      return;
+    }
     const elapsed = performance.now() - lastScrollActivityTs;
     if (elapsed >= minIdleMs) {
       fn();
@@ -1046,15 +1196,25 @@
     const img = new Image();
     img.decoding = 'async';
     if ('fetchPriority' in img) img.fetchPriority = highPriority ? 'high' : 'low';
+    let finished = false;
+    let safetyTimer = null;
     const done = () => {
-      if (prewarmedThumbImages.size < MAX_PREWARMED_THUMBS) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(safetyTimer);
+      if (img.naturalWidth > 0 && prewarmedThumbImages.size < MAX_PREWARMED_THUMBS) {
         prewarmedThumbImages.set(thumb, img);
       }
       if (typeof onDone === 'function') onDone();
     };
-    img.onload = done;
-    img.onerror = done;
+    safetyTimer = setTimeout(done, 8000);
     img.src = thumb;
+    if (typeof img.decode === 'function') {
+      img.decode().then(done, done);
+    } else {
+      img.onload = done;
+      img.onerror = done;
+    }
     return true;
   }
 
@@ -1079,7 +1239,7 @@
         return;
       }
       const invokePump = () => {
-        if (backgroundOnly && activeFolderWarmingCount > 0) {
+        if (backgroundOnly && (activeFolderWarmingCount > 0 || isAnyDrawerAnimating() || isBodyScrollLocked)) {
           setTimeout(scheduleNext, 180);
           return;
         }
@@ -1101,7 +1261,7 @@
         scheduleNext();
         return;
       }
-      if (backgroundOnly && activeFolderWarmingCount > 0) {
+      if (backgroundOnly && (activeFolderWarmingCount > 0 || isAnyDrawerAnimating() || isBodyScrollLocked)) {
         setTimeout(scheduleNext, 180);
         return;
       }
@@ -1163,7 +1323,6 @@
     const previewMedia = item.imageUrl
       ? `<img src="${toPortfolioThumbUrl(item.imageUrl)}" alt="${safeTitle}" class="${isContain ? 'wide-banner-showcase' : ''}" draggable="false" decoding="async"${loadingAttr} />`
       : item.svg;
-    const delaySec = (Math.min(idx % PORTFOLIO_BATCH_SIZE, 11) * 0.065).toFixed(3);
     const colSpan = item.colSpan && item.colSpan > 1 ? Math.min(item.colSpan, gridCols) : 1;
     const spanStyle = colSpan > 1 ? ` grid-column: span ${colSpan};` : '';
     const matchHeightAttr = item.matchHeight34 ? ' data-match-height="3:4"' : '';
@@ -1184,7 +1343,7 @@
     return `
           <article
             class="case-card spotlight-surface${albumSlides ? ' case-card--album' : ''}"
-            style="--accent-rgb: ${folderMeta.accentRgb}; --card-aspect: ${fmt.aspect}; animation-delay: ${delaySec}s;${spanStyle}"
+            style="--accent-rgb: ${folderMeta.accentRgb}; --card-aspect: ${fmt.aspect};${spanStyle}"
             data-case-id="${item.id}"
             data-format="${fmt.key}"${matchHeightAttr}
             tabindex="0"
@@ -1333,100 +1492,476 @@
     bindSpotlightSurfaces();
   }
 
-  let folderSwitchToken = 0;
+  function canUseWaapi(el) {
+    return Boolean(el && typeof el.animate === 'function' && !cachedReducedMotion);
+  }
+
+  function runPortfolioOpenAnimation(token, isMob, initialPose = null) {
+    if (!portfolioDrawer || !portfolioDrawerMask || !portfolioDrawerInner) return;
+    if (isReviewsAnimating) cancelReviewsAnimations(true);
+
+    const H = portfolioDrawer.offsetHeight;
+    if (H <= 1 || !canUseWaapi(portfolioDrawerMask)) {
+      portfolioDrawer.classList.remove('is-animating');
+      portfolioDrawer.classList.add('is-settled');
+      spotlightRectsDirty = true;
+      return;
+    }
+
+    const slidePx = isMob ? 20 : 24;
+    const hasCustomStart = Boolean(initialPose && initialPose.startMaskY < 0 && initialPose.startMaskY > -H);
+    const startMaskY = hasCustomStart ? initialPose.startMaskY : -H;
+    const startInnerY = hasCustomStart ? initialPose.startInnerY : H - slidePx;
+    const startOpacity = hasCustomStart ? initialPose.startOpacity : 0;
+    const remainRatio = Math.max(0.2, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
+    const duration = Math.round((isMob ? 860 : 940) * remainRatio);
+    const belowEls = getElementsBelowPortfolioDrawer();
+    activePortfolioBelowEls = belowEls;
+    isPortfolioAnimating = true;
+    portfolioDrawer.classList.remove('is-settled');
+    portfolioDrawer.classList.add('is-animating');
+
+    // Synchronously invert before paint so Frame 0 matches exact prior pose (zero flash)
+    portfolioDrawerMask.style.transform = `translate3d(0, ${startMaskY.toFixed(2)}px, 0)`;
+    portfolioDrawerInner.style.transform = `translate3d(0, ${startInnerY.toFixed(2)}px, 0)`;
+    portfolioDrawerInner.style.opacity = String(startOpacity);
+    for (let i = 0; i < belowEls.length; i++) {
+      belowEls[i].style.willChange = 'transform';
+      belowEls[i].style.transform = `translate3d(0, ${startMaskY.toFixed(2)}px, 0)`;
+    }
+
+    const readyPromise = hasCustomStart
+      ? Promise.resolve()
+      : waitBriefTopDecode(portfolioGrid, isMob ? 6 : 8, isMob ? 42 : 36);
+
+    readyPromise.then(() => {
+      if (token !== folderSwitchToken || activeFolderId === null) return;
+      const anims = [];
+      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+
+      const maskAnim = portfolioDrawerMask.animate(
+        [
+          { transform: `translate3d(0, ${startMaskY.toFixed(2)}px, 0)` },
+          { transform: 'translate3d(0, 0px, 0)' }
+        ],
+        opts
+      );
+      anims.push(maskAnim);
+
+      anims.push(
+        portfolioDrawerInner.animate(
+          [
+            { transform: `translate3d(0, ${startInnerY.toFixed(2)}px, 0)` },
+            { transform: 'translate3d(0, 0px, 0)' }
+          ],
+          opts
+        )
+      );
+
+      anims.push(
+        portfolioDrawerInner.animate(
+          [{ opacity: startOpacity }, { opacity: 1 }],
+          { duration: Math.round(duration * 0.76), easing: DRAWER_EASE_CLOSE, fill: 'forwards' }
+        )
+      );
+
+      for (let i = 0; i < belowEls.length; i++) {
+        anims.push(
+          belowEls[i].animate(
+            [
+              { transform: `translate3d(0, ${startMaskY.toFixed(2)}px, 0)` },
+              { transform: 'translate3d(0, 0px, 0)' }
+            ],
+            opts
+          )
+        );
+      }
+
+      // Clear temporary inline pose while WAAPI holds the composited keyframes
+      portfolioDrawerMask.style.transform = '';
+      portfolioDrawerInner.style.transform = '';
+      portfolioDrawerInner.style.opacity = '';
+      for (let i = 0; i < belowEls.length; i++) {
+        belowEls[i].style.transform = '';
+      }
+
+      activePortfolioAnims = anims;
+      if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
+        syncReviewsFloatFor(duration + 60);
+      }
+
+      maskAnim.onfinish = () => {
+        if (token !== folderSwitchToken) return;
+        for (let i = 0; i < anims.length; i++) {
+          try { anims[i].cancel(); } catch (_) {}
+        }
+        activePortfolioAnims = [];
+        clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, belowEls);
+        activePortfolioBelowEls = [];
+        isPortfolioAnimating = false;
+        portfolioDrawer.classList.remove('is-animating');
+        if (activeFolderId !== null) {
+          portfolioDrawer.classList.add('is-settled');
+          spotlightRectsDirty = true;
+        }
+      };
+    });
+  }
 
   function selectFolder(folderId) {
-    clearTimeout(switchTimer);
-    clearTimeout(settleTimer);
+    if (isReviewsAnimating) cancelReviewsAnimations(true);
     const token = ++folderSwitchToken;
+    const isMob = isMobileViewport();
 
-    // Clicking the currently open tab smoothly closes it
+    const wasAnimating = isPortfolioAnimating;
+    const curMaskY = wasAnimating ? getComputedTranslateY(portfolioDrawerMask) : 0;
+    const curInnerY = wasAnimating ? getComputedTranslateY(portfolioDrawerInner) : 0;
+    const curOpacity = wasAnimating ? getComputedOpacity(portfolioDrawerInner) : 1;
+    const curBelowY = wasAnimating && activePortfolioBelowEls.length ? getComputedTranslateY(activePortfolioBelowEls[0]) : 0;
+    const curMinH = portfolioDrawer ? (parseFloat(portfolioDrawer.style.minHeight) || 0) : 0;
+    const curRenderedFolderId = portfolioGrid ? (portfolioGrid.dataset.folderId || '') : '';
+    const rawOldH = portfolioDrawer ? portfolioDrawer.offsetHeight : 0;
+    const effectiveOldH = wasAnimating
+      ? Math.max(0, (curMinH || rawOldH) + (curMinH ? curBelowY : curMaskY))
+      : rawOldH;
+
+    // Clicking the currently open tab smoothly closes it via 100% GPU compositor animation
     if (activeFolderId === folderId) {
       disconnectPortfolioBatchObserver();
+      cancelPortfolioAnimations(false);
+
       activeFolderId = null;
       updateFolderActiveStates();
-      portfolioGrid?.classList.remove('is-switching');
-      if (portfolioDrawer) {
-        portfolioDrawer.classList.remove('is-settled');
-        portfolioDrawer.classList.remove('is-open');
-        portfolioDrawer.setAttribute('aria-hidden', 'true');
-        portfolioDrawer.inert = true;
-        settleTimer = setTimeout(() => {
-          if (token !== folderSwitchToken) return;
-          if (activeFolderId === null) {
-            if (foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
-              foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
-            }
-            if (portfolioGrid) {
-              portfolioGrid.innerHTML = '';
-              bindSpotlightSurfaces();
-            }
-          }
-        }, 800);
+
+      if (!portfolioDrawer || !portfolioDrawerMask || !portfolioDrawerInner) return;
+      portfolioDrawer.classList.remove('is-settled');
+      portfolioDrawer.setAttribute('aria-hidden', 'true');
+      portfolioDrawer.inert = true;
+
+      const H = portfolioDrawer.offsetHeight;
+      const finalizeClose = () => {
+        if (token !== folderSwitchToken || activeFolderId !== null) return;
+        for (let i = 0; i < activePortfolioAnims.length; i++) {
+          try { activePortfolioAnims[i].cancel(); } catch (_) {}
+        }
+        activePortfolioAnims = [];
+        clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, activePortfolioBelowEls);
+        activePortfolioBelowEls = [];
+        isPortfolioAnimating = false;
+        portfolioDrawer.style.minHeight = '';
+        portfolioDrawer.classList.remove('is-open', 'is-animating', 'is-settled');
+        if (foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
+          foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
+        }
+        if (portfolioGrid) {
+          portfolioGrid.innerHTML = '';
+          portfolioGrid.dataset.folderId = '';
+          bindSpotlightSurfaces();
+        }
+        spotlightRectsDirty = true;
+      };
+
+      if (H <= 1 || !canUseWaapi(portfolioDrawerMask)) {
+        finalizeClose();
+        return;
       }
-      if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) syncReviewsFloatFor(850);
+
+      const startBelowY = curMinH > 0 ? (curMinH + curBelowY) - H : curMaskY;
+      const openRatio = Math.max(0.15, Math.min(1, 1 + curMaskY / Math.max(1, H)));
+      const duration = Math.round((isMob ? 660 : 740) * openRatio);
+      const slidePx = isMob ? 16 : 20;
+      const belowEls = getElementsBelowPortfolioDrawer();
+      activePortfolioBelowEls = belowEls;
+      isPortfolioAnimating = true;
+      portfolioDrawer.classList.add('is-animating');
+      for (let i = 0; i < belowEls.length; i++) {
+        belowEls[i].style.willChange = 'transform';
+      }
+
+      const opts = { duration, easing: DRAWER_EASE_CLOSE, fill: 'forwards' };
+      const anims = [];
+      const maskAnim = portfolioDrawerMask.animate(
+        [
+          { transform: `translate3d(0, ${curMaskY.toFixed(2)}px, 0)` },
+          { transform: `translate3d(0, ${(-H).toFixed(2)}px, 0)` }
+        ],
+        opts
+      );
+      anims.push(maskAnim);
+
+      anims.push(
+        portfolioDrawerInner.animate(
+          [
+            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
+            { transform: `translate3d(0, ${(H - slidePx).toFixed(2)}px, 0)`, opacity: 0 }
+          ],
+          opts
+        )
+      );
+
+      for (let i = 0; i < belowEls.length; i++) {
+        anims.push(
+          belowEls[i].animate(
+            [
+              { transform: `translate3d(0, ${startBelowY.toFixed(2)}px, 0)` },
+              { transform: `translate3d(0, ${(-H).toFixed(2)}px, 0)` }
+            ],
+            opts
+          )
+        );
+      }
+
+      activePortfolioAnims = anims;
+      if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
+        syncReviewsFloatFor(duration + 60);
+      }
+      maskAnim.onfinish = finalizeClose;
       return;
     }
 
     const wasClosed = activeFolderId === null;
+    if (wasAnimating) {
+      cancelPortfolioAnimations(false);
+    }
+
     activeFolderId = folderId;
     prewarmFolderThumbs(folderId, true);
     updateFolderActiveStates();
 
     if (wasClosed) {
-      portfolioGrid?.classList.remove('is-switching');
-      syncPortfolioDrawerPosition();
-      renderPortfolioItems();
-      if (portfolioDrawer) {
+      // Smoothly reverse mid-close when user re-clicks the exact same closing folder
+      if (wasAnimating && curRenderedFolderId === folderId && portfolioDrawer?.classList.contains('is-open')) {
         portfolioDrawer.classList.remove('is-settled');
         portfolioDrawer.setAttribute('aria-hidden', 'false');
         portfolioDrawer.inert = false;
-        requestAnimationFrame(() => {
-          if (token !== folderSwitchToken) return;
-          requestAnimationFrame(() => {
-            if (token !== folderSwitchToken) return;
-            if (activeFolderId !== null) {
-              portfolioDrawer.classList.add('is-open');
-            }
-          });
+        runPortfolioOpenAnimation(token, isMob, {
+          startMaskY: curMaskY,
+          startInnerY: curInnerY,
+          startOpacity: curOpacity
         });
-        settleTimer = setTimeout(() => {
+        return;
+      }
+      if (!isMob && wasAnimating && portfolioDrawer?.classList.contains('is-open')) {
+        portfolioDrawer.setAttribute('aria-hidden', 'false');
+        portfolioDrawer.inert = false;
+      } else {
+        if (isMob && portfolioDrawer) {
+          portfolioDrawer.classList.remove('is-open', 'is-settled', 'is-animating');
+        }
+        syncPortfolioDrawerPosition();
+        renderPortfolioItems();
+        if (portfolioDrawer) {
+          portfolioDrawer.classList.add('is-open');
+          portfolioDrawer.classList.remove('is-settled');
+          portfolioDrawer.setAttribute('aria-hidden', 'false');
+          portfolioDrawer.inert = false;
+          runPortfolioOpenAnimation(token, isMob);
+        }
+        return;
+      }
+    }
+
+    // Switching smoothly from one open tab to another (100% GPU compositor, zero reflow per frame)
+    if (!portfolioDrawer || !portfolioDrawerMask || !portfolioDrawerInner) {
+      syncPortfolioDrawerPosition();
+      renderPortfolioItems();
+      return;
+    }
+
+    const oldH = effectiveOldH;
+    portfolioDrawer.classList.remove('is-settled');
+
+    const performSwitchSwap = () => {
+      if (token !== folderSwitchToken || activeFolderId !== folderId) return;
+      for (let i = 0; i < activePortfolioAnims.length; i++) {
+        try { activePortfolioAnims[i].cancel(); } catch (_) {}
+      }
+      activePortfolioAnims = [];
+      clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, activePortfolioBelowEls);
+      activePortfolioBelowEls = [];
+
+      if (isMob) {
+        const targetTab = foldersGrid?.querySelector(`.majestic-tab[data-folder-id="${folderId}"]`);
+        const tabTopBefore = targetTab ? targetTab.getBoundingClientRect().top : 0;
+        portfolioDrawer.classList.remove('is-open', 'is-animating', 'is-settled');
+        if (targetTab) {
+          targetTab.insertAdjacentElement('afterend', portfolioDrawer);
+        }
+        renderPortfolioItems();
+        portfolioDrawer.classList.add('is-open');
+        portfolioDrawer.setAttribute('aria-hidden', 'false');
+        portfolioDrawer.inert = false;
+        if (targetTab) {
+          const deltaY = targetTab.getBoundingClientRect().top - tabTopBefore;
+          if (Math.abs(deltaY) > 1) {
+            window.scrollBy(0, deltaY);
+          }
+        }
+        runPortfolioOpenAnimation(token, true);
+        return;
+      }
+
+      // Desktop switch: drawer stays in place; glide height delta & content purely on GPU
+      syncPortfolioDrawerPosition();
+      renderPortfolioItems();
+      portfolioDrawer.style.minHeight = '';
+      const newH = portfolioDrawer.offsetHeight;
+      const deltaH = newH - oldH;
+
+      if (!canUseWaapi(portfolioDrawerMask)) {
+        portfolioDrawer.classList.remove('is-animating');
+        portfolioDrawer.classList.add('is-settled');
+        spotlightRectsDirty = true;
+        return;
+      }
+
+      const belowEls = getElementsBelowPortfolioDrawer();
+      activePortfolioBelowEls = belowEls;
+      isPortfolioAnimating = true;
+      portfolioDrawer.classList.add('is-animating');
+
+      const duration = Math.abs(deltaH) > 2 ? 820 : 620;
+      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+
+      if (deltaH > 2) {
+        portfolioDrawerMask.style.transform = `translate3d(0, ${(-deltaH).toFixed(2)}px, 0)`;
+        portfolioDrawerInner.style.transform = `translate3d(0, ${(deltaH - 18).toFixed(2)}px, 0)`;
+        portfolioDrawerInner.style.opacity = '0';
+        for (let i = 0; i < belowEls.length; i++) {
+          belowEls[i].style.willChange = 'transform';
+          belowEls[i].style.transform = `translate3d(0, ${(-deltaH).toFixed(2)}px, 0)`;
+        }
+      } else if (deltaH < -2) {
+        portfolioDrawer.style.minHeight = `${oldH}px`;
+        portfolioDrawerInner.style.transform = 'translate3d(0, 14px, 0)';
+        portfolioDrawerInner.style.opacity = '0';
+        for (let i = 0; i < belowEls.length; i++) {
+          belowEls[i].style.willChange = 'transform';
+        }
+      } else {
+        portfolioDrawerInner.style.transform = 'translate3d(0, 14px, 0)';
+        portfolioDrawerInner.style.opacity = '0';
+      }
+
+      waitBriefTopDecode(portfolioGrid, 8, 36).then(() => {
+        if (token !== folderSwitchToken || activeFolderId !== folderId) return;
+        const anims = [];
+        let primaryAnim = null;
+
+        if (deltaH > 2) {
+          primaryAnim = portfolioDrawerMask.animate(
+            [
+              { transform: `translate3d(0, ${(-deltaH).toFixed(2)}px, 0)` },
+              { transform: 'translate3d(0, 0px, 0)' }
+            ],
+            opts
+          );
+          anims.push(primaryAnim);
+          anims.push(
+            portfolioDrawerInner.animate(
+              [
+                { transform: `translate3d(0, ${(deltaH - 18).toFixed(2)}px, 0)` },
+                { transform: 'translate3d(0, 0px, 0)' }
+              ],
+              opts
+            )
+          );
+          anims.push(
+            portfolioDrawerInner.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              { duration: Math.round(duration * 0.76), easing: DRAWER_EASE_CLOSE, fill: 'forwards' }
+            )
+          );
+          for (let i = 0; i < belowEls.length; i++) {
+            anims.push(
+              belowEls[i].animate(
+                [
+                  { transform: `translate3d(0, ${(-deltaH).toFixed(2)}px, 0)` },
+                  { transform: 'translate3d(0, 0px, 0)' }
+                ],
+                opts
+              )
+            );
+          }
+        } else if (deltaH < -2) {
+          primaryAnim = portfolioDrawerInner.animate(
+            [
+              { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
+              { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
+            ],
+            opts
+          );
+          anims.push(primaryAnim);
+          for (let i = 0; i < belowEls.length; i++) {
+            anims.push(
+              belowEls[i].animate(
+                [
+                  { transform: 'translate3d(0, 0px, 0)' },
+                  { transform: `translate3d(0, ${deltaH.toFixed(2)}px, 0)` }
+                ],
+                opts
+              )
+            );
+          }
+        } else {
+          primaryAnim = portfolioDrawerInner.animate(
+            [
+              { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
+              { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
+            ],
+            opts
+          );
+          anims.push(primaryAnim);
+        }
+
+        portfolioDrawerMask.style.transform = '';
+        portfolioDrawerInner.style.transform = '';
+        portfolioDrawerInner.style.opacity = '';
+        for (let i = 0; i < belowEls.length; i++) {
+          belowEls[i].style.transform = '';
+        }
+
+        activePortfolioAnims = anims;
+        if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) {
+          syncReviewsFloatFor(duration + 60);
+        }
+
+        primaryAnim.onfinish = () => {
           if (token !== folderSwitchToken) return;
+          portfolioDrawer.style.minHeight = '';
+          for (let i = 0; i < anims.length; i++) {
+            try { anims[i].cancel(); } catch (_) {}
+          }
+          activePortfolioAnims = [];
+          clearInlineDrawerPose(portfolioDrawerMask, portfolioDrawerInner, belowEls);
+          activePortfolioBelowEls = [];
+          isPortfolioAnimating = false;
+          portfolioDrawer.classList.remove('is-animating');
           if (activeFolderId !== null) {
             portfolioDrawer.classList.add('is-settled');
             spotlightRectsDirty = true;
           }
-        }, 820);
-      }
-      if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) syncReviewsFloatFor(850);
+        };
+      });
+    };
+
+    if (wasAnimating || !canUseWaapi(portfolioDrawerInner)) {
+      performSwitchSwap();
       return;
     }
 
-    // Switching smoothly from one open tab to another
-    if (portfolioDrawer) {
-      portfolioDrawer.classList.remove('is-settled');
-    }
-    portfolioGrid?.classList.add('is-switching');
-    switchTimer = setTimeout(() => {
-      if (token !== folderSwitchToken) return;
-      syncPortfolioDrawerPosition();
-      renderPortfolioItems();
-      requestAnimationFrame(() => {
-        if (token !== folderSwitchToken) return;
-        requestAnimationFrame(() => {
-          if (token !== folderSwitchToken) return;
-          portfolioGrid?.classList.remove('is-switching');
-        });
-      });
-      settleTimer = setTimeout(() => {
-        if (token !== folderSwitchToken) return;
-        if (activeFolderId !== null && portfolioDrawer) {
-          portfolioDrawer.classList.add('is-settled');
-          spotlightRectsDirty = true;
-        }
-      }, 680);
-      if (reviewsFloatActive && reviewsDrawer?.classList.contains('is-open')) syncReviewsFloatFor(850);
-    }, 260);
+    isPortfolioAnimating = true;
+    portfolioDrawer.classList.add('is-animating');
+    const fadeOutDur = isMob ? 165 : 190;
+    const fadeAnim = portfolioDrawerInner.animate(
+      [
+        { opacity: 1, transform: 'translate3d(0, 0px, 0)' },
+        { opacity: 0, transform: `translate3d(0, ${isMob ? -8 : 10}px, 0)` }
+      ],
+      { duration: fadeOutDur, easing: DRAWER_EASE_FADE_OUT, fill: 'forwards' }
+    );
+    activePortfolioAnims = [fadeAnim];
+    fadeAnim.onfinish = performSwitchSwap;
   }
 
   foldersGrid?.addEventListener('click', (e) => {
@@ -1641,7 +2176,6 @@
     renderModalAlbumBar();
   }
 
-  let isBodyScrollLocked = false;
   let lockedScrollY = 0;
   let lockedTouchStartX = 0;
   let lockedTouchStartY = 0;
@@ -1744,6 +2278,7 @@
   }
 
   function lockBodyScroll() {
+    clearTimeout(crystalResumeTimer);
     if (isBodyScrollLocked) return;
     lockedScrollY = window.scrollY || window.pageYOffset || 0;
     isBodyScrollLocked = true;
@@ -1770,7 +2305,12 @@
     window.removeEventListener('touchmove', onLockedTouchMove);
     window.removeEventListener('keydown', onLockedKeyDown);
     window.removeEventListener('scroll', onLockedScroll);
-    window.ObsidianCrystals?.resume?.();
+    clearTimeout(crystalResumeTimer);
+    crystalResumeTimer = setTimeout(() => {
+      if (!isBodyScrollLocked) {
+        window.ObsidianCrystals?.resume?.();
+      }
+    }, isMobileViewport() ? 260 : 380);
   }
 
   function transitionModalMedia(item, isNext, overrideUrl) {
@@ -2199,6 +2739,8 @@
   const reviewsSection = document.getElementById('reviews');
   const reviewsGrid = document.getElementById('reviews-grid');
   const reviewsDrawer = document.getElementById('reviews-drawer');
+  const reviewsDrawerMask = document.getElementById('reviews-drawer-mask');
+  const reviewsDrawerInner = document.getElementById('reviews-drawer-inner');
   const reviewsDrawerGrid = document.getElementById('reviews-drawer-grid');
   const reviewsActions = document.getElementById('reviews-actions');
   const reviewsToggleBtn = document.getElementById('reviews-toggle-btn');
@@ -2439,34 +2981,148 @@
     reviewsFloatTransitionRaf = requestAnimationFrame(tick);
   }
 
+  function getElementsBelowReviewsDrawer() {
+    const list = [];
+    if (reviewsActions) list.push(reviewsActions);
+    let sec = reviewsSection ? reviewsSection.nextElementSibling : null;
+    while (sec) {
+      list.push(sec);
+      sec = sec.nextElementSibling;
+    }
+    return list;
+  }
+
+  function cancelReviewsAnimations(finalizeState = false) {
+    clearTimeout(reviewsDrawerSettleTimer);
+    if (finalizeState) {
+      reviewsDrawerToken += 1;
+    }
+    for (let i = 0; i < activeReviewsAnims.length; i++) {
+      try { activeReviewsAnims[i].cancel(); } catch (_) {}
+    }
+    activeReviewsAnims = [];
+    clearInlineDrawerPose(reviewsDrawerMask, reviewsDrawerInner, activeReviewsBelowEls);
+    activeReviewsBelowEls = [];
+    isReviewsAnimating = false;
+    if (reviewsDrawer) {
+      reviewsDrawer.classList.remove('is-animating');
+      if (finalizeState) {
+        const shouldBeOpen = reviewsToggleBtn?.getAttribute('aria-expanded') === 'true';
+        if (shouldBeOpen) {
+          reviewsDrawer.classList.add('is-open', 'is-settled');
+          reviewsDrawer.setAttribute('aria-hidden', 'false');
+          reviewsDrawer.inert = false;
+        } else {
+          reviewsDrawer.classList.remove('is-open', 'is-settled');
+          reviewsDrawer.setAttribute('aria-hidden', 'true');
+          reviewsDrawer.inert = true;
+          reviewsFloatActive = false;
+          updateReviewsToggleFloat();
+        }
+      }
+    }
+  }
+
   function toggleReviewsDrawer() {
     if (!reviewsDrawer || !reviewsToggleBtn) return;
-    const isOpening = !reviewsDrawer.classList.contains('is-open');
-    clearTimeout(reviewsDrawerSettleTimer);
+    if (isPortfolioAnimating) cancelPortfolioAnimations(true);
+    const isOpening = reviewsToggleBtn.getAttribute('aria-expanded') !== 'true';
+    const token = ++reviewsDrawerToken;
+    const isMob = isMobileViewport();
+
+    const curMaskY = isReviewsAnimating ? getComputedTranslateY(reviewsDrawerMask) : 0;
+    const curInnerY = isReviewsAnimating ? getComputedTranslateY(reviewsDrawerInner) : 0;
+    const curOpacity = isReviewsAnimating ? getComputedOpacity(reviewsDrawerInner) : (isOpening ? 0 : 1);
+    cancelReviewsAnimations(false);
 
     if (isOpening) {
       cancelSmoothScroll();
       if (!extraReviewsRendered) {
         ensureExtraReviewsRendered();
-        void reviewsDrawer.offsetHeight;
       }
       cachedReviewsBtnHeight = reviewsToggleBtn.offsetHeight || 50;
       reviewsFloatActive = true;
       reviewsDrawer.inert = false;
       reviewsDrawer.classList.add('is-open');
+      reviewsDrawer.classList.remove('is-settled');
       reviewsDrawer.setAttribute('aria-hidden', 'false');
       reviewsToggleBtn.setAttribute('aria-expanded', 'true');
       if (reviewsToggleLabel) reviewsToggleLabel.textContent = 'Свернуть отзывы';
-      syncReviewsFloatFor(1300);
-      reviewsDrawerSettleTimer = setTimeout(() => {
-        if (reviewsDrawer.classList.contains('is-open')) {
+
+      const H = reviewsDrawer.offsetHeight;
+      if (H <= 1 || !canUseWaapi(reviewsDrawerMask)) {
+        reviewsDrawer.classList.add('is-settled');
+        updateReviewsToggleFloat();
+        spotlightRectsDirty = true;
+        return;
+      }
+
+      const startMaskY = curMaskY < 0 ? curMaskY : -H;
+      const slidePx = isMob ? 28 : 42;
+      const startInnerY = curMaskY < 0 ? curInnerY : H - slidePx;
+      const remainRatio = Math.max(0.2, Math.min(1, Math.abs(startMaskY) / Math.max(1, H)));
+      const duration = Math.round((isMob ? 900 : 1050) * remainRatio);
+      const belowEls = getElementsBelowReviewsDrawer();
+      activeReviewsBelowEls = belowEls;
+      isReviewsAnimating = true;
+      reviewsDrawer.classList.add('is-animating');
+      for (let i = 0; i < belowEls.length; i++) {
+        belowEls[i].style.willChange = 'transform';
+      }
+
+      const opts = { duration, easing: DRAWER_EASE_OPEN, fill: 'forwards' };
+      const anims = [];
+      const maskAnim = reviewsDrawerMask.animate(
+        [
+          { transform: `translate3d(0, ${startMaskY.toFixed(2)}px, 0)` },
+          { transform: 'translate3d(0, 0px, 0)' }
+        ],
+        opts
+      );
+      anims.push(maskAnim);
+
+      anims.push(
+        reviewsDrawerInner.animate(
+          [
+            { transform: `translate3d(0, ${startInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
+            { transform: 'translate3d(0, 0px, 0)', opacity: 1 }
+          ],
+          opts
+        )
+      );
+
+      for (let i = 0; i < belowEls.length; i++) {
+        anims.push(
+          belowEls[i].animate(
+            [
+              { transform: `translate3d(0, ${startMaskY.toFixed(2)}px, 0)` },
+              { transform: 'translate3d(0, 0px, 0)' }
+            ],
+            opts
+          )
+        );
+      }
+
+      activeReviewsAnims = anims;
+      syncReviewsFloatFor(duration + 60);
+      maskAnim.onfinish = () => {
+        if (token !== reviewsDrawerToken) return;
+        for (let i = 0; i < anims.length; i++) {
+          try { anims[i].cancel(); } catch (_) {}
+        }
+        activeReviewsAnims = [];
+        clearInlineDrawerPose(reviewsDrawerMask, reviewsDrawerInner, belowEls);
+        activeReviewsBelowEls = [];
+        isReviewsAnimating = false;
+        reviewsDrawer.classList.remove('is-animating');
+        if (reviewsToggleBtn.getAttribute('aria-expanded') === 'true') {
           reviewsDrawer.classList.add('is-settled');
           spotlightRectsDirty = true;
         }
-      }, 1280);
+      };
     } else {
       const startY = window.scrollY || window.pageYOffset;
-      const drawerHeight = reviewsDrawer.offsetHeight + 22;
+      const drawerHeight = reviewsDrawer.offsetHeight;
       let targetScrollY = null;
 
       if (reviewsSection) {
@@ -2483,7 +3139,7 @@
         targetScrollY = Math.min(futureMaxScroll, Math.max(0, sectionTop - centerOffset));
       }
 
-      reviewsDrawer.classList.remove('is-settled', 'is-open');
+      reviewsDrawer.classList.remove('is-settled');
       reviewsDrawer.setAttribute('aria-hidden', 'true');
       reviewsDrawer.inert = true;
       reviewsToggleBtn.setAttribute('aria-expanded', 'false');
@@ -2491,16 +3147,81 @@
         reviewsToggleLabel.textContent = 'Больше отзывов';
       }
 
-      if (targetScrollY !== null && Math.abs(targetScrollY - startY) > 12) {
-        smoothScrollToY(targetScrollY, 1150, easeInOutCubic);
+      const finalizeReviewsClose = () => {
+        if (token !== reviewsDrawerToken) return;
+        for (let i = 0; i < activeReviewsAnims.length; i++) {
+          try { activeReviewsAnims[i].cancel(); } catch (_) {}
+        }
+        activeReviewsAnims = [];
+        clearInlineDrawerPose(reviewsDrawerMask, reviewsDrawerInner, activeReviewsBelowEls);
+        activeReviewsBelowEls = [];
+        isReviewsAnimating = false;
+        reviewsDrawer.classList.remove('is-open', 'is-animating', 'is-settled');
+        reviewsFloatActive = false;
+        updateReviewsToggleFloat();
+        spotlightRectsDirty = true;
+      };
+
+      if (drawerHeight <= 1 || !canUseWaapi(reviewsDrawerMask)) {
+        finalizeReviewsClose();
+        if (targetScrollY !== null && Math.abs(targetScrollY - startY) > 12) {
+          window.scrollTo(0, targetScrollY);
+        }
+        return;
       }
 
-      syncReviewsFloatFor(1180, () => {
-        if (!reviewsDrawer.classList.contains('is-open')) {
-          reviewsFloatActive = false;
-          updateReviewsToggleFloat();
-        }
-      });
+      const openRatio = Math.max(0.15, Math.min(1, 1 + curMaskY / Math.max(1, drawerHeight)));
+      const duration = Math.round((isMob ? 760 : 920) * openRatio);
+      const slidePx = isMob ? 24 : 36;
+      const belowEls = getElementsBelowReviewsDrawer();
+      activeReviewsBelowEls = belowEls;
+      isReviewsAnimating = true;
+      reviewsDrawer.classList.add('is-animating');
+      for (let i = 0; i < belowEls.length; i++) {
+        belowEls[i].style.willChange = 'transform';
+      }
+
+      const opts = { duration, easing: DRAWER_EASE_CLOSE, fill: 'forwards' };
+      const anims = [];
+      const maskAnim = reviewsDrawerMask.animate(
+        [
+          { transform: `translate3d(0, ${curMaskY.toFixed(2)}px, 0)` },
+          { transform: `translate3d(0, ${(-drawerHeight).toFixed(2)}px, 0)` }
+        ],
+        opts
+      );
+      anims.push(maskAnim);
+
+      anims.push(
+        reviewsDrawerInner.animate(
+          [
+            { transform: `translate3d(0, ${curInnerY.toFixed(2)}px, 0)`, opacity: curOpacity },
+            { transform: `translate3d(0, ${(drawerHeight - slidePx).toFixed(2)}px, 0)`, opacity: 0 }
+          ],
+          opts
+        )
+      );
+
+      for (let i = 0; i < belowEls.length; i++) {
+        anims.push(
+          belowEls[i].animate(
+            [
+              { transform: `translate3d(0, ${curMaskY.toFixed(2)}px, 0)` },
+              { transform: `translate3d(0, ${(-drawerHeight).toFixed(2)}px, 0)` }
+            ],
+            opts
+          )
+        );
+      }
+
+      activeReviewsAnims = anims;
+
+      if (targetScrollY !== null && Math.abs(targetScrollY - startY) > 12) {
+        smoothScrollToY(targetScrollY, duration, easeInOutCubic);
+      }
+
+      syncReviewsFloatFor(duration + 40);
+      maskAnim.onfinish = finalizeReviewsClose;
     }
   }
 
@@ -2619,10 +3340,10 @@
   reviewsToggleBtn?.addEventListener('focusin', ensureExtraReviewsRendered, { once: true });
   reviewsToggleBtn?.addEventListener('click', toggleReviewsDrawer);
   reviewsToggleBtnTop?.addEventListener('click', () => {
-    if (reviewsDrawer?.classList.contains('is-open')) toggleReviewsDrawer();
+    if (reviewsToggleBtn?.getAttribute('aria-expanded') === 'true') toggleReviewsDrawer();
   });
   reviewsToggleBtnFixed?.addEventListener('click', () => {
-    if (reviewsDrawer?.classList.contains('is-open')) toggleReviewsDrawer();
+    if (reviewsToggleBtn?.getAttribute('aria-expanded') === 'true') toggleReviewsDrawer();
   });
 
   reviewModalPrevBtn?.addEventListener('click', () => stepReviewModal(-1));
@@ -3360,6 +4081,8 @@
         }
 
         if (widthChanged) {
+          if (isPortfolioAnimating) cancelPortfolioAnimations(true);
+          if (isReviewsAnimating) cancelReviewsAnimations(true);
           cachedReviewsBtnHeight = 0;
           lastMobileBridgeRatio = -1;
           syncPortfolioDrawerPosition();

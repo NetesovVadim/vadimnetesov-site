@@ -45,6 +45,18 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@property --mouse-x {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --mouse-y {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
 :root {
   --bg-black: #040404;
   --bg-glass-dark: rgba(14, 14, 14, 0.66);
@@ -375,6 +387,8 @@ body.page-leaving .site-wrapper {
 }
 
 .spotlight-surface::before {
+  --mouse-x: inherit;
+  --mouse-y: inherit;
   content: '';
   position: absolute;
   inset: 0;
@@ -994,42 +1008,47 @@ body.page-leaving .site-header {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
 }
 
-/* Collapsible Smooth Portfolio Drawer (Closed by Default) */
+/* Collapsible Pure-GPU Composited Portfolio Drawer (Zero Per-Frame Layout Reflow) */
 .portfolio-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  margin-top: 0;
+  display: none;
+  position: relative;
   pointer-events: none;
-  transition:
-    grid-template-rows 0.78s var(--ease-silky),
-    opacity 0.62s var(--ease-silky),
-    margin-top 0.68s var(--ease-silky),
-    visibility 0s linear 0.78s;
 }
 
 .portfolio-drawer.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  margin-top: 28px;
+  display: block;
   pointer-events: auto;
-  transition:
-    grid-template-rows 0.78s var(--ease-silky),
-    opacity 0.62s var(--ease-silky),
-    margin-top 0.68s var(--ease-silky),
-    visibility 0s linear 0s;
+}
+
+.portfolio-drawer.is-animating {
+  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
+  pointer-events: none;
+}
+
+.portfolio-drawer-mask {
+  overflow: hidden;
+}
+
+.portfolio-drawer.is-animating > .portfolio-drawer-mask {
+  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
+  will-change: transform;
+}
+
+.portfolio-drawer.is-open.is-settled .portfolio-drawer-mask {
+  overflow: visible;
 }
 
 .portfolio-drawer-inner {
-  overflow: hidden;
-  min-height: 0;
+  padding-top: 28px;
   contain: layout style;
 }
 
-.portfolio-drawer.is-open.is-settled .portfolio-drawer-inner {
-  overflow: visible;
+.portfolio-drawer.is-animating .portfolio-drawer-inner {
+  will-change: transform, opacity;
 }
 
 /* 4 Works Per Row — Multi-Format Adaptive Cards (16:9 Default, Supports 1:1, 4:3, 4:5, 9:16, etc.) */
@@ -1038,9 +1057,6 @@ body.page-leaving .site-header {
   grid-template-columns: repeat(4, 1fr);
   align-items: start;
   gap: 18px;
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.44s var(--ease-silky), transform 0.56s var(--ease-silky);
 }
 
 .portfolio-grid.portfolio-grid--2col {
@@ -1058,11 +1074,6 @@ body.page-leaving .site-header {
 .portfolio-grid .case-card[data-match-height="3:4"] {
   width: 75%;
   justify-self: center;
-}
-
-.portfolio-grid.is-switching {
-  opacity: 0;
-  transform: translateY(16px);
 }
 
 /* Transparent on desktop (>820px); becomes a full-width (cols+1) tail row on mobile */
@@ -1083,7 +1094,6 @@ body.page-leaving .site-header {
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
-  animation: cardEnter 0.72s var(--ease-silky) backwards;
   transition:
     transform 0.38s var(--ease-silky),
     border-color 0.28s ease,
@@ -1098,17 +1108,6 @@ body.page-leaving .site-header {
     rgba(255, 255, 255, 0.05) 0%,
     transparent 68%
   );
-}
-
-@keyframes cardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(22px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 .case-card:hover,
@@ -1230,48 +1229,44 @@ body.page-leaving .site-header {
 .reviews-drawer {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  margin-top: 0;
-  transform: translate3d(0, -56px, 0);
+  display: none;
   pointer-events: none;
-  transition:
-    grid-template-rows 1.15s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.78s cubic-bezier(0.4, 0, 0.2, 1),
-    margin-top 1.15s cubic-bezier(0.65, 0, 0.35, 1),
-    transform 1.15s cubic-bezier(0.65, 0, 0.35, 1),
-    visibility 0s linear 1.15s;
 }
 
 .reviews-drawer.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  margin-top: 22px;
-  transform: translate3d(0, 0, 0);
+  display: block;
   pointer-events: auto;
-  transition:
-    grid-template-rows 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
-    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    margin-top 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
-    transform 1.25s cubic-bezier(0.25, 0.85, 0.32, 1),
-    visibility 0s linear 0s;
 }
 
-.reviews-drawer.is-open.is-settled {
-  transform: none;
+.reviews-drawer.is-animating {
+  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
+  pointer-events: none;
+}
+
+.reviews-drawer-mask {
+  overflow: hidden;
+}
+
+.reviews-drawer.is-animating > .reviews-drawer-mask {
+  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
+  will-change: transform;
+}
+
+.reviews-drawer.is-open.is-settled .reviews-drawer-mask {
+  overflow: visible;
 }
 
 .reviews-drawer-inner {
-  overflow: hidden;
-  min-height: 0;
+  padding-top: 22px;
   contain: layout style;
 }
 
-.reviews-drawer.is-open.is-settled .reviews-drawer-inner {
-  overflow: visible;
+.reviews-drawer.is-animating .reviews-drawer-inner {
+  will-change: transform, opacity;
 }
 
 .reviews-section-header {
@@ -2796,10 +2791,16 @@ body.page-leaving .site-header {
   }
 
   .majestic-tab {
+    position: relative;
+    z-index: 2;
     height: 104px;
     padding: 18px 20px;
     border-radius: 16px;
     margin-bottom: 12px;
+  }
+
+  .majestic-tab-art {
+    transition: opacity 0.34s var(--ease-silky), transform 0.42s var(--ease-silky);
   }
 
   .majestic-tab:last-of-type {
@@ -2821,30 +2822,22 @@ body.page-leaving .site-header {
 
   .majestic-tabs-grid > .portfolio-drawer {
     grid-column: 1 / -1;
-    margin-top: 0;
-    margin-bottom: 0;
-    transition:
-      grid-template-rows 0.36s var(--ease-silky),
-      opacity 0.28s ease,
-      visibility 0s linear 0.36s;
+    z-index: 1;
   }
 
-  .portfolio-drawer.is-open {
-    margin-top: 16px;
-    transition:
-      grid-template-rows 0.36s var(--ease-silky),
-      opacity 0.28s ease,
-      visibility 0s linear 0s;
+  .portfolio-drawer-inner {
+    padding-top: 16px;
+    padding-bottom: 0;
   }
 
-  .majestic-tabs-grid > .portfolio-drawer.is-open {
-    margin-top: 2px;
-    margin-bottom: 14px;
+  .majestic-tabs-grid > .portfolio-drawer .portfolio-drawer-inner {
+    padding-top: 2px;
+    padding-bottom: 14px;
   }
 
-  .majestic-tabs-grid > .majestic-tab:last-of-type + .portfolio-drawer.is-open {
-    margin-top: 14px;
-    margin-bottom: 0;
+  .majestic-tabs-grid > .majestic-tab:last-of-type + .portfolio-drawer .portfolio-drawer-inner {
+    padding-top: 14px;
+    padding-bottom: 0;
   }
 
   /* Portfolio Works Grids: Per-Folder Mobile Columns */
@@ -2927,8 +2920,8 @@ body.page-leaving .site-header {
     gap: 10px;
   }
 
-  .reviews-drawer.is-open {
-    margin-top: 10px;
+  .reviews-drawer-inner {
+    padding-top: 10px;
   }
 
   .review-card {

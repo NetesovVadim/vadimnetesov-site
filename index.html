@@ -145,11 +145,13 @@
           <!-- Populated dynamically in app.js -->
         </div>
 
-        <!-- Works Grid Drawer: Closed by Default, Smoothly Expands/Switches on Tab Click -->
+        <!-- Works Grid Drawer: Closed by Default, Pure-GPU Composited Reveal on Tab Click -->
         <div class="portfolio-drawer" id="portfolio-drawer" aria-hidden="true" inert>
-          <div class="portfolio-drawer-inner" id="portfolio-drawer-inner">
-            <div class="portfolio-grid" id="portfolio-grid">
-              <!-- Rendered dynamically from app.js -->
+          <div class="portfolio-drawer-mask" id="portfolio-drawer-mask">
+            <div class="portfolio-drawer-inner" id="portfolio-drawer-inner">
+              <div class="portfolio-grid" id="portfolio-grid">
+                <!-- Rendered dynamically from app.js -->
+              </div>
             </div>
           </div>
         </div>
@@ -184,9 +186,11 @@
         </div>
 
         <div class="reviews-drawer" id="reviews-drawer" aria-hidden="true" inert>
-          <div class="reviews-drawer-inner">
-            <div class="reviews-grid reviews-grid--more" id="reviews-drawer-grid">
-              <!-- Remaining review preview cards rendered dynamically in app.js -->
+          <div class="reviews-drawer-mask" id="reviews-drawer-mask">
+            <div class="reviews-drawer-inner" id="reviews-drawer-inner">
+              <div class="reviews-grid reviews-grid--more" id="reviews-drawer-grid">
+                <!-- Remaining review preview cards rendered dynamically in app.js -->
+              </div>
             </div>
           </div>
         </div>

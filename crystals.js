@@ -71,6 +71,11 @@
     return `#${h}${h}${h}`;
   });
 
+  const FRESNEL_LUT = new Float32Array(257);
+  for (let i = 0; i <= 256; i++) {
+    FRESNEL_LUT[i] = Math.pow(1 - i / 256, 2.4);
+  }
+
   function createRadialSprite(size, innerRatio, stops) {
     const c = document.createElement('canvas');
     c.width = size;
@@ -133,7 +138,7 @@
     const nextH = nextW <= 820
       ? Math.max(window.innerHeight, canvasCssH, Math.round(window.innerHeight * 1.15))
       : window.innerHeight;
-    const nextDpr = Math.min(window.devicePixelRatio || 1, nextW <= 820 ? 1.75 : 2);
+    const nextDpr = Math.min(window.devicePixelRatio || 1, nextW <= 820 ? 1.5 : 2);
     const targetPxW = Math.round(nextW * nextDpr);
     const targetPxH = Math.round(nextH * nextDpr);
     const sizeChanged = nextW !== width || nextH !== height || nextDpr !== dpr;
@@ -148,10 +153,14 @@
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      prevDirtyCount = 0;
+      needsFullBgClear = true;
     } else if (sizeChanged) {
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      prevDirtyCount = 0;
+      needsFullBgClear = true;
     }
 
     syncFgRect();
@@ -424,7 +433,7 @@
       const specSharp = s8 * s8 * s8 * specAngle;
 
       const viewDot = Math.max(0, Math.min(1, nz));
-      const fresnel = Math.pow(1 - viewDot, 2.4);
+      const fresnel = FRESNEL_LUT[(viewDot * 256 + 0.5) | 0];
 
       const baseLum = (5 + diffKey * 19 + diffRim * 15 + specBroad * 26 + fresnel * 24 + nearGlow * 10) * brightnessScale;
       const specBoost = specSharp * (126 + nearGlow * 40) * brightnessScale;
@@ -459,6 +468,10 @@
   let lastTime = performance.now();
   let crystalRafId = null;
   let isExternallyPaused = false;
+  let needsFullBgClear = true;
+  const prevDirtyRects = new Float32Array(crystalConfigs.length * 4);
+  const nextDirtyRects = new Float32Array(crystalConfigs.length * 4);
+  let prevDirtyCount = 0;
 
   function stopCrystalLoop() {
     if (crystalRafId !== null) {
@@ -482,10 +495,26 @@
     }
     crystalRafId = requestAnimationFrame(render);
 
-    const dt = Math.min(Math.max((now - lastTime) / 16.667, 0.05), 2.0);
+    // Native VSync frame delta (supports 60Hz, 90Hz, 120Hz, 144Hz, 165Hz, 240Hz+ seamlessly)
+    const dt = Math.min(Math.max((now - lastTime) / 16.667, 0.02), 2.0);
     lastTime = now;
 
-    ctx.clearRect(0, 0, width, height);
+    if (needsFullBgClear) {
+      ctx.clearRect(0, 0, width, height);
+      needsFullBgClear = false;
+      prevDirtyCount = 0;
+    } else if (prevDirtyCount > 0) {
+      for (let d = 0; d < prevDirtyCount; d++) {
+        const base = d * 4;
+        ctx.clearRect(
+          prevDirtyRects[base],
+          prevDirtyRects[base + 1],
+          prevDirtyRects[base + 2],
+          prevDirtyRects[base + 3]
+        );
+      }
+    }
+    let nextDirtyCount = 0;
 
     const isMobile = width <= 820;
 
@@ -618,6 +647,15 @@
         ? Math.max(0, 1 - distPtr * 2.2) * touchGlow * 0.85
         : Math.max(0, 1 - distPtr * 2.6);
 
+      // Record exact bounding box of this crystal (+ elongated tips + aura + stroke margin) for next frame dirty-rect clear
+      const dirtyHalf = Math.ceil(radius * 2.25) + 8;
+      const dBase = nextDirtyCount * 4;
+      nextDirtyRects[dBase] = Math.floor(screenX - dirtyHalf);
+      nextDirtyRects[dBase + 1] = Math.floor(screenY - dirtyHalf);
+      nextDirtyRects[dBase + 2] = dirtyHalf * 2 + 2;
+      nextDirtyRects[dBase + 3] = dirtyHalf * 2 + 2;
+      nextDirtyCount++;
+
       drawCrystalMesh(
         ctx,
         c.mesh,
@@ -634,6 +672,11 @@
         (c.brightness || 0.54) * (isMobile ? 0.95 * (c.mobileBrightnessMul || 1) : 1),
         isMobile
       );
+    }
+
+    prevDirtyCount = nextDirtyCount;
+    for (let d = 0; d < nextDirtyCount * 4; d++) {
+      prevDirtyRects[d] = nextDirtyRects[d];
     }
 
     // Render Foreground Hero 3D Gem only when actually visible in viewport
