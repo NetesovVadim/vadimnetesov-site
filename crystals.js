@@ -51,6 +51,9 @@
 
   let touchActive = false;
   let touchGlow = 0;
+  let touchPendingTap = false;
+  let touchDownX = 0;
+  let touchDownY = 0;
 
   const scrollState = {
     smoothY: window.scrollY || 0,
@@ -127,8 +130,10 @@
       canvas.style.height = '';
     }
     const canvasCssH = Math.round(canvas.getBoundingClientRect().height || 0);
-    const nextH = nextW <= 820 ? Math.max(window.innerHeight, canvasCssH) : window.innerHeight;
-    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextH = nextW <= 820
+      ? Math.max(window.innerHeight, canvasCssH, Math.round(window.innerHeight * 1.15))
+      : window.innerHeight;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, nextW <= 820 ? 1.75 : 2);
     const targetPxW = Math.round(nextW * nextDpr);
     const targetPxH = Math.round(nextH * nextDpr);
     const sizeChanged = nextW !== width || nextH !== height || nextDpr !== dpr;
@@ -318,7 +323,7 @@
   const rimLightVec = [0, 0, 1];
   const halfLightVec = [0, 0, 1];
 
-  function drawCrystalMesh(targetCtx, mesh, screenX, screenY, radius, rx, ry, rz, opacity, nearGlow, keyLight, rimLight, brightnessScale) {
+  function drawCrystalMesh(targetCtx, mesh, screenX, screenY, radius, rx, ry, rz, opacity, nearGlow, keyLight, rimLight, brightnessScale, flatShade = false) {
     const vertices = mesh.vertices;
     const transformed = mesh.transformed;
     const projected = mesh.projected;
@@ -425,13 +430,6 @@
       const specBoost = specSharp * (126 + nearGlow * 40) * brightnessScale;
       const lum = Math.min(254, Math.round(baseLum + specBoost));
 
-      const grad = targetCtx.createLinearGradient(face.pa[0], face.pa[1], face.pc[0], face.pc[1]);
-      const hi = Math.max(0, Math.min(255, Math.round(lum + 18 * brightnessScale)));
-      const lo = Math.max(3, Math.min(255, Math.round(lum * 0.37)));
-
-      grad.addColorStop(0, GRAY_HEX[hi]);
-      grad.addColorStop(1, GRAY_HEX[lo]);
-
       targetCtx.beginPath();
       targetCtx.moveTo(face.pa[0], face.pa[1]);
       targetCtx.lineTo(face.pb[0], face.pb[1]);
@@ -439,7 +437,16 @@
       targetCtx.closePath();
 
       targetCtx.globalAlpha = opacity;
-      targetCtx.fillStyle = grad;
+      if (flatShade) {
+        targetCtx.fillStyle = GRAY_HEX[Math.max(4, Math.min(255, Math.round(lum * 0.72 + 5 * brightnessScale)))];
+      } else {
+        const grad = targetCtx.createLinearGradient(face.pa[0], face.pa[1], face.pc[0], face.pc[1]);
+        const hi = Math.max(0, Math.min(255, Math.round(lum + 18 * brightnessScale)));
+        const lo = Math.max(3, Math.min(255, Math.round(lum * 0.37)));
+        grad.addColorStop(0, GRAY_HEX[hi]);
+        grad.addColorStop(1, GRAY_HEX[lo]);
+        targetCtx.fillStyle = grad;
+      }
       targetCtx.fill();
 
       const edgeAlpha = Math.min(0.60, (0.075 + fresnel * 0.23 + specSharp * 0.42 + nearGlow * 0.10) * opacity * brightnessScale);
@@ -624,7 +631,8 @@
         nearGlow,
         keyLight,
         rimLight,
-        (c.brightness || 0.54) * (isMobile ? 0.95 * (c.mobileBrightnessMul || 1) : 1)
+        (c.brightness || 0.54) * (isMobile ? 0.95 * (c.mobileBrightnessMul || 1) : 1),
+        isMobile
       );
     }
 
@@ -717,8 +725,8 @@
   window.addEventListener('resize', () => {
     const nextW = window.innerWidth;
     if (nextW <= 820 && nextW === width) {
-      // Mobile browser address-bar height resize during scroll: canvas is locked to 100lvh, skip GPU reallocation & crystal jump
-      if (window.innerHeight <= height) return;
+      // Mobile browser address-bar height resize during scroll: never reallocate GPU buffer or shift cycleHeight
+      return;
     }
     if (resizeRafId) return;
     resizeRafId = requestAnimationFrame(() => {
@@ -747,6 +755,7 @@
   function resetTouchState() {
     touchActive = false;
     touchGlow = 0;
+    touchPendingTap = false;
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -762,6 +771,9 @@
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') {
+      if (touchPendingTap && Math.hypot(e.clientX - touchDownX, e.clientY - touchDownY) > 10) {
+        touchPendingTap = false;
+      }
       if (isAnyModalOpen() || !touchActive) return;
     }
     pointer.x = e.clientX;
@@ -873,6 +885,17 @@
     if (isAnyModalOpen()) return;
     if (!shouldTriggerCrystalShockwave(e)) return;
     if (e.pointerType === 'touch') {
+      touchDownX = e.clientX;
+      touchDownY = e.clientY;
+      const directHit =
+        isDirectHitOnHeroFgCrystal(e.clientX, e.clientY, e.target) ||
+        isDirectHitOnBackgroundCrystal(e.clientX, e.clientY, e.target);
+      if (!directHit) {
+        // Defer background touch shockwave until pointerup so starting a scroll never fires a false pulse
+        touchPendingTap = true;
+        return;
+      }
+      touchPendingTap = false;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.targetNx = (e.clientX / Math.max(width, 1)) * 2 - 1;
@@ -887,12 +910,24 @@
 
   window.addEventListener('pointerup', (e) => {
     if (e.pointerType === 'touch') {
+      if (touchPendingTap && !isAnyModalOpen() && Math.hypot(e.clientX - touchDownX, e.clientY - touchDownY) <= 10) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.targetNx = (e.clientX / Math.max(width, 1)) * 2 - 1;
+        pointer.targetNy = (e.clientY / Math.max(height, 1)) * 2 - 1;
+        touchGlow = 0.85;
+        shockwave.x = e.clientX;
+        shockwave.y = e.clientY;
+        shockwave.strength = 0.9;
+      }
+      touchPendingTap = false;
       touchActive = false;
     }
   }, { passive: true });
 
   window.addEventListener('pointercancel', (e) => {
     if (e.pointerType === 'touch') {
+      touchPendingTap = false;
       touchActive = false;
     }
   }, { passive: true });

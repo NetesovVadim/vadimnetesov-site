@@ -894,7 +894,7 @@
   let switchTimer = null;
   let settleTimer = null;
   let portfolioBatchObserver = null;
-  const PORTFOLIO_BATCH_SIZE = 24;
+  const PORTFOLIO_BATCH_SIZE = 36;
 
   function disconnectPortfolioBatchObserver() {
     if (portfolioBatchObserver) {
@@ -1026,34 +1026,47 @@
   }
 
   let lastScrollActivityTs = 0;
+  let activeFolderWarmingCount = 0;
+  const prewarmedThumbImages = new Map();
+  const MAX_PREWARMED_THUMBS = 80;
 
-  function runWhenScrollIdle(fn, minIdleMs = 550) {
+  function runWhenScrollIdle(fn, minIdleMs = 240) {
     const elapsed = performance.now() - lastScrollActivityTs;
     if (elapsed >= minIdleMs) {
       fn();
       return;
     }
-    setTimeout(() => runWhenScrollIdle(fn, minIdleMs), Math.max(60, minIdleMs - elapsed + 40));
+    setTimeout(() => runWhenScrollIdle(fn, minIdleMs), Math.max(40, minIdleMs - elapsed + 24));
   }
 
-  function prewarmThumbUrl(url, onDone) {
+  function prewarmThumbUrl(url, onDone, highPriority = false) {
     const thumb = toPortfolioThumbUrl(url);
     if (!thumb || prewarmedThumbUrls.has(thumb)) return false;
     prewarmedThumbUrls.add(thumb);
     const img = new Image();
     img.decoding = 'async';
-    if ('fetchPriority' in img) img.fetchPriority = 'low';
-    if (typeof onDone === 'function') {
-      img.onload = onDone;
-      img.onerror = onDone;
-    }
+    if ('fetchPriority' in img) img.fetchPriority = highPriority ? 'high' : 'low';
+    const done = () => {
+      if (prewarmedThumbImages.size < MAX_PREWARMED_THUMBS) {
+        prewarmedThumbImages.set(thumb, img);
+      }
+      if (typeof onDone === 'function') onDone();
+    };
+    img.onload = done;
+    img.onerror = done;
     img.src = thumb;
     return true;
   }
 
   function prewarmThumbQueue(urls, concurrency, backgroundOnly = false) {
     let qIdx = 0;
-    let activeWorkers = 0;
+    let activeWorkers = concurrency;
+    let queueReleased = false;
+    function releaseQueue() {
+      if (queueReleased || backgroundOnly) return;
+      queueReleased = true;
+      activeFolderWarmingCount = Math.max(0, activeFolderWarmingCount - 1);
+    }
     function scheduleNext() {
       if (document.hidden) {
         const onVis = () => {
@@ -1066,15 +1079,19 @@
         return;
       }
       const invokePump = () => {
+        if (backgroundOnly && activeFolderWarmingCount > 0) {
+          setTimeout(scheduleNext, 180);
+          return;
+        }
         if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(pump, { timeout: backgroundOnly ? 1000 : 600 });
+          window.requestIdleCallback(pump, { timeout: backgroundOnly ? 500 : 250 });
         } else {
-          setTimeout(pump, backgroundOnly && isMobileViewport() ? 130 : isMobileViewport() ? 64 : 36);
+          setTimeout(pump, backgroundOnly ? 32 : 16);
         }
       };
       if (backgroundOnly) {
-        const gap = isMobileViewport() ? 110 : 30;
-        setTimeout(() => runWhenScrollIdle(invokePump, isMobileViewport() ? 700 : 250), gap);
+        const idleMs = isMobileViewport() ? 220 : 160;
+        runWhenScrollIdle(invokePump, idleMs);
       } else {
         invokePump();
       }
@@ -1084,34 +1101,44 @@
         scheduleNext();
         return;
       }
-      if (backgroundOnly && performance.now() - lastScrollActivityTs < (isMobileViewport() ? 700 : 250)) {
-        runWhenScrollIdle(pump, isMobileViewport() ? 700 : 250);
+      if (backgroundOnly && activeFolderWarmingCount > 0) {
+        setTimeout(scheduleNext, 180);
+        return;
+      }
+      const idleMs = isMobileViewport() ? 220 : 160;
+      if (backgroundOnly && performance.now() - lastScrollActivityTs < idleMs) {
+        runWhenScrollIdle(pump, idleMs);
         return;
       }
       while (qIdx < urls.length) {
         const url = urls[qIdx++];
-        if (prewarmThumbUrl(url, scheduleNext)) return;
+        if (prewarmThumbUrl(url, scheduleNext, !backgroundOnly)) return;
       }
       activeWorkers = Math.max(0, activeWorkers - 1);
+      if (activeWorkers === 0) {
+        releaseQueue();
+      }
+    }
+    if (!backgroundOnly) {
+      activeFolderWarmingCount++;
     }
     for (let i = 0; i < concurrency; i++) {
-      activeWorkers++;
       pump();
     }
   }
 
-  function prewarmFolderThumbs(folderId) {
-    if (!folderId || prewarmedFolders.has(folderId)) return;
+  function prewarmFolderThumbs(folderId, urgent = false) {
+    if (!folderId || (!urgent && prewarmedFolders.has(folderId))) return;
     prewarmedFolders.add(folderId);
     ensurePortfolioIndexes();
     const items = itemsByFolderMap.get(folderId) || [];
     if (!items.length) return;
-    const immediateCount = isMobileViewport() ? 6 : 8;
+    const immediateCount = urgent ? 12 : isMobileViewport() ? 8 : 10;
     const deferred = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (i < immediateCount) {
-        if (item.imageUrl) prewarmThumbUrl(item.imageUrl);
+        if (item.imageUrl) prewarmThumbUrl(item.imageUrl, null, true);
       } else {
         if (item.imageUrl) deferred.push(item.imageUrl);
       }
@@ -1121,7 +1148,7 @@
       }
     }
     if (deferred.length && !isConstrainedNetwork()) {
-      prewarmThumbQueue(deferred, isMobileViewport() ? 2 : 3);
+      prewarmThumbQueue(deferred, isMobileViewport() ? 3 : 4, false);
     }
   }
 
@@ -1129,9 +1156,9 @@
     const folderMeta = FOLDER_MAP[item.folderId] || PORTFOLIO_FOLDERS[0];
     const fmt = resolveItemFormat(item, folderMeta);
     const isContain = item.wideContain || fmt.fit === 'contain';
-    const lowPriorityLimit = gridCols === 2 ? 4 : gridCols === 5 ? 10 : 8;
+    const lowPriorityLimit = gridCols === 2 ? 6 : 12;
     const isImmediate = idx < lowPriorityLimit;
-    const loadingAttr = isImmediate ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low"';
+    const loadingAttr = isImmediate ? ' fetchpriority="high"' : '';
     const safeTitle = escapeFolderHtml(item.title);
     const previewMedia = item.imageUrl
       ? `<img src="${toPortfolioThumbUrl(item.imageUrl)}" alt="${safeTitle}" class="${isContain ? 'wide-banner-showcase' : ''}" draggable="false" decoding="async"${loadingAttr} />`
@@ -1343,6 +1370,7 @@
 
     const wasClosed = activeFolderId === null;
     activeFolderId = folderId;
+    prewarmFolderThumbs(folderId, true);
     updateFolderActiveStates();
 
     if (wasClosed) {
@@ -1449,7 +1477,40 @@
   let modalSlideTimer = null;
   let modalSlideToken = 0;
   let modalPrewarmTimer = null;
-  const prewarmedModalUrls = new Set();
+  const modalDecodedCache = new Map();
+  const MAX_MODAL_DECODED_CACHE = 8;
+
+  function cacheDecodedModalImage(url, onDone) {
+    if (!url) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    if (modalDecodedCache.has(url)) {
+      const existing = modalDecodedCache.get(url);
+      modalDecodedCache.delete(url);
+      modalDecodedCache.set(url, existing);
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    if ('fetchPriority' in img) img.fetchPriority = 'low';
+    const finish = () => {
+      modalDecodedCache.set(url, img);
+      if (modalDecodedCache.size > MAX_MODAL_DECODED_CACHE) {
+        const oldestKey = modalDecodedCache.keys().next().value;
+        modalDecodedCache.delete(oldestKey);
+      }
+      if (typeof onDone === 'function') onDone();
+    };
+    img.src = url;
+    if (typeof img.decode === 'function') {
+      img.decode().then(finish, finish);
+    } else {
+      img.onload = finish;
+      img.onerror = finish;
+    }
+  }
 
   function getAlbumSlides(item) {
     return Array.isArray(item?.albumSlides) && item.albumSlides.length > 1 ? item.albumSlides : null;
@@ -1461,10 +1522,11 @@
     const isContain = item.wideContain || fmt.fit === 'contain';
     const srcUrl = overrideImageUrl || item.imageUrl;
     if (!srcUrl) return item.svg;
+    const isAlreadyDecoded = modalDecodedCache.has(srcUrl);
     const thumbUrl = toPortfolioThumbUrl(srcUrl);
     const safeCssThumbUrl = encodeURI(thumbUrl).replace(/['"()\\]/g, (ch) => `%${ch.charCodeAt(0).toString(16)}`);
     const bgFit = isContain ? 'contain' : 'cover';
-    const bgStyle = isContain
+    const bgStyle = isContain || isAlreadyDecoded
       ? 'background:#050505;'
       : `background:#050505 url('${safeCssThumbUrl}') center/${bgFit} no-repeat;`;
     return `<div style="width:100%;height:100%;display:grid;place-items:center;padding:${isContain ? '20px' : '0'};${bgStyle}">
@@ -1478,23 +1540,25 @@
     const urlsToWarm = [];
     const slides = getAlbumSlides(currentItem);
     if (isAlbumMode && slides) {
-      urlsToWarm.push(
-        slides[(activeAlbumSlideIdx + 1) % slides.length],
-        slides[(activeAlbumSlideIdx - 1 + slides.length) % slides.length]
-      );
+      for (const offset of [1, -1, 2, -2]) {
+        const u = slides[(activeAlbumSlideIdx + offset + slides.length * 2) % slides.length];
+        if (u && !urlsToWarm.includes(u)) urlsToWarm.push(u);
+      }
     } else {
       const list = getVisibleItems();
       if (list.length > 1) {
         const idx = list.findIndex((i) => i.id === currentItem.id);
         if (idx >= 0) {
-          urlsToWarm.push(
-            list[(idx + 1) % list.length]?.imageUrl,
-            list[(idx - 1 + list.length) % list.length]?.imageUrl
-          );
+          for (const offset of [1, -1, 2, -2]) {
+            const u = list[(idx + offset + list.length * 2) % list.length]?.imageUrl;
+            if (u && !urlsToWarm.includes(u)) urlsToWarm.push(u);
+          }
         }
       }
       if (slides) {
-        slides.slice(1, 3).forEach((u) => urlsToWarm.push(u));
+        slides.slice(1, 3).forEach((u) => {
+          if (u && !urlsToWarm.includes(u)) urlsToWarm.push(u);
+        });
       }
     }
     if (!urlsToWarm.length) return;
@@ -1505,23 +1569,17 @@
         if (!modal?.classList.contains('open')) return;
         while (idx < urlsToWarm.length) {
           const url = urlsToWarm[idx++];
-          if (!url || prewarmedModalUrls.has(url)) continue;
-          prewarmedModalUrls.add(url);
-          const img = new Image();
-          img.decoding = 'async';
-          if ('fetchPriority' in img) img.fetchPriority = 'low';
-          img.src = url;
-          if (typeof img.decode === 'function') {
-            img.decode().then(warmNext, warmNext);
-          } else {
-            img.onload = warmNext;
-            img.onerror = warmNext;
+          if (!url) continue;
+          if (modalDecodedCache.has(url)) {
+            cacheDecodedModalImage(url);
+            continue;
           }
+          cacheDecodedModalImage(url, warmNext);
           return;
         }
       };
       warmNext();
-    }, 380);
+    }, 45);
   }
 
   function renderModalAlbumBar() {
@@ -1752,7 +1810,7 @@
       if (outgoingLayer && outgoingLayer.parentNode === modalArtworkSlot) {
         outgoingLayer.remove();
       }
-    }, 580);
+    }, isMobileViewport() ? 360 : 580);
 
     renderModalAlbumBar();
     prewarmModalNeighbors(item);
@@ -2344,7 +2402,8 @@
       cachedReviewsBtnHeight = reviewsToggleBtn?.offsetHeight || 50;
     }
     const btnH = cachedReviewsBtnHeight;
-    const fixedTopY = window.innerHeight - 26 - btnH;
+    const bottomGap = isMobileViewport() ? 68 : 26;
+    const fixedTopY = window.innerHeight - bottomGap - btnH;
     const topParkY = reviewsTopPark.getBoundingClientRect().top;
     const bottomParkY = reviewsActions.getBoundingClientRect().top;
 
@@ -2590,6 +2649,7 @@
   // -------------------------------------------------------------------------
   let scrollAnimId = null;
   let cachedBelowHeroPullPx = null;
+  let cachedBridgeDocTop = 0;
 
   const PULL_SCROLL_RANGE = 420;
   // Minimal air kept between hero content bottom and portfolio title while both move
@@ -2659,6 +2719,9 @@
   }
 
   function refreshScrollMetrics() {
+    if (bridgeWrap) {
+      cachedBridgeDocTop = docOffsetTop(bridgeWrap);
+    }
     // Adaptive pull: portfolio title lands near the top (with air) after a short scroll
     const adaptivePull = computeAdaptivePull();
     if (adaptivePull !== null) {
@@ -2950,8 +3013,9 @@
   // 8. Counters, Neutral Header Menu on Hero, Litvitskyi Inverting Cursor & Spotlight
   // -------------------------------------------------------------------------
   function animateCounters() {
-    const delayMs = 260;
-    const duration = 4200;
+    const isMob = isMobileViewport();
+    const delayMs = isMob ? 180 : 260;
+    const duration = isMob ? 1600 : 4200;
     const counterItems = Array.from(document.querySelectorAll('.counter')).map((el) => ({
       el,
       target: Number(el.dataset.target || 0),
@@ -2959,9 +3023,24 @@
     }));
     if (!counterItems.length) return;
 
+    const finishAll = () => {
+      for (let i = 0; i < counterItems.length; i++) {
+        const item = counterItems[i];
+        if (item.lastValue !== item.target) {
+          item.lastValue = item.target;
+          item.el.textContent = item.target.toString();
+        }
+      }
+    };
+
     setTimeout(() => {
       const start = performance.now();
       function tick(now) {
+        // On mobile, if user already scrolled past Hero, finish immediately so counter DOM writes never compete with scroll
+        if (isMob && (window.scrollY || 0) > 160) {
+          finishAll();
+          return;
+        }
         const p = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - p, 1.9);
         for (let i = 0; i < counterItems.length; i++) {
@@ -3015,7 +3094,17 @@
 
   function updateMobileBridgeFade(scrollTop) {
     if (!bridgeWrap) return;
-    const raw = Math.max(0, Math.min(1, scrollTop / 240));
+    const vh = window.innerHeight || 800;
+    const bridgeTop = cachedBridgeDocTop > 0 ? cachedBridgeDocTop : (cachedBridgeDocTop = docOffsetTop(bridgeWrap));
+    const bridgeViewY = bridgeTop - scrollTop;
+    const fadeStart = vh * 0.34;
+    const fadeEnd = vh * 0.08;
+    const raw =
+      bridgeViewY >= fadeStart
+        ? 0
+        : bridgeViewY <= fadeEnd
+          ? 1
+          : (fadeStart - bridgeViewY) / Math.max(1, fadeStart - fadeEnd);
     const ratio = softPullEase(raw);
     if (lastMobileBridgeRatio === ratio) return;
     if (ratio > 0.004 && ratio < 1 && lastMobileBridgeRatio >= 0 && Math.abs(ratio - lastMobileBridgeRatio) < 0.004) return;
@@ -3595,10 +3684,10 @@
     if (isConstrainedNetwork()) return;
     ensurePortfolioIndexes();
     const queue = [];
-    const perFolderFirstBatch = 6;
+    const perFolderFirstBatch = 8;
     const buckets = PORTFOLIO_FOLDERS.map((folder) => itemsByFolderMap.get(folder.id) || []);
 
-    // Pass 1: warm top visible row of EVERY folder first (round-robin across tabs)
+    // Pass 1: warm top visible rows of EVERY folder first (round-robin across tabs)
     for (let rank = 0; rank < perFolderFirstBatch; rank++) {
       for (let b = 0; b < buckets.length; b++) {
         const item = buckets[b][rank];
@@ -3620,7 +3709,7 @@
       }
     }
     if (!queue.length) return;
-    prewarmThumbQueue(queue, isMobileViewport() ? 1 : 3, true);
+    prewarmThumbQueue(queue, isMobileViewport() ? 2 : 3, true);
   }
 
   function prewarmVisibleImages() {
@@ -3631,7 +3720,9 @@
     function decodeNext() {
       runWhenScrollIdle(() => {
         if (idx >= imgs.length) {
-          runWhenScrollIdle(ensureExtraReviewsRendered, isMobileViewport() ? 1400 : 400);
+          if (!isMobileViewport()) {
+            runWhenScrollIdle(ensureExtraReviewsRendered, 400);
+          }
           prewarmAllPortfolioThumbs();
           return;
         }
@@ -3639,17 +3730,19 @@
         if (img.loading === 'lazy') img.loading = 'eager';
         const scheduleNext = () => {
           if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(decodeNext, { timeout: 800 });
+            window.requestIdleCallback(decodeNext, { timeout: 500 });
           } else {
-            setTimeout(decodeNext, isMobileViewport() ? 120 : 45);
+            setTimeout(decodeNext, isMobileViewport() ? 40 : 35);
           }
         };
-        if (typeof img.decode === 'function') {
+        if (isMobileViewport()) {
+          scheduleNext();
+        } else if (typeof img.decode === 'function') {
           img.decode().then(scheduleNext, scheduleNext);
         } else {
           scheduleNext();
         }
-      }, isMobileViewport() ? 700 : 250);
+      }, isMobileViewport() ? 220 : 180);
     }
     decodeNext();
   }
@@ -3658,13 +3751,13 @@
     const run = () => {
       runWhenScrollIdle(() => {
         if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(prewarmVisibleImages, { timeout: 1400 });
+          window.requestIdleCallback(prewarmVisibleImages, { timeout: 800 });
         } else {
-          setTimeout(prewarmVisibleImages, 600);
+          setTimeout(prewarmVisibleImages, 200);
         }
-      }, isMobileViewport() ? 800 : 300);
+      }, isMobileViewport() ? 220 : 180);
     };
-    const delayAfterLoad = isMobileViewport() ? 2200 : 1200;
+    const delayAfterLoad = isMobileViewport() ? 450 : 650;
     if (document.readyState === 'complete') {
       setTimeout(run, delayAfterLoad);
     } else {
