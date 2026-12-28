@@ -2786,11 +2786,14 @@ body.page-leaving .site-header {
   .hero-photo-link {
     max-width: min(300px, 72vw);
     border-radius: 22px;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .portfolio-bridge-wrap {
     padding-top: 34px;
     padding-bottom: 4px;
+    transform: translate3d(0, 26px, 0);
   }
 
   .bridge-label {

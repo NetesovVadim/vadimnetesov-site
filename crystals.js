@@ -573,8 +573,11 @@
 
     const shockwaveRadius = isMobile ? Math.max(280, width * 0.78) : 400 * scaleFactor;
     const posScale = isMobile ? Math.max(scaleFactor, 0.72) : scaleFactor;
-    const dampRot = Math.pow(0.928, dt);
-    const dampPos = Math.pow(0.937, dt);
+    // Mobile-only: uniform +25% mass & inertia across all background crystals
+    const bgInvMass = isMobile ? INV_MASS / 1.25 : INV_MASS;
+    const bgMassRatio = isMobile ? 1 / 1.25 : 1;
+    const dampRot = Math.pow(isMobile ? 0.938 : 0.928, dt);
+    const dampPos = Math.pow(isMobile ? 0.946 : 0.937, dt);
 
     for (let i = 0; i < orderedCrystals.length; i++) {
       const c = orderedCrystals[i];
@@ -584,11 +587,12 @@
         continue;
       }
 
-      const maxScrollSpin = 0.022 * INV_MASS;
-      const scrollSpin = Math.max(-maxScrollSpin, Math.min(maxScrollSpin, normScrollVel * (0.0014 * INV_MASS) * c.depth));
-      c.rx += (c.srx * INV_MASS + scrollSpin + c.impulseRx) * dt;
-      c.ry += (c.sry * INV_MASS + scrollSpin * 0.82 + c.impulseRy) * dt;
-      c.rz += (Math.sin(now * 0.00042 + c.phase) * (0.0007 * INV_MASS) + scrollSpin * 0.32) * dt;
+      const bgDepth = isMobile ? 1 : c.depth;
+      const maxScrollSpin = 0.022 * bgInvMass;
+      const scrollSpin = Math.max(-maxScrollSpin, Math.min(maxScrollSpin, normScrollVel * (0.0014 * bgInvMass) * bgDepth));
+      c.rx += (c.srx * bgInvMass + scrollSpin + c.impulseRx) * dt;
+      c.ry += (c.sry * bgInvMass + scrollSpin * 0.82 + c.impulseRy) * dt;
+      c.rz += (Math.sin(now * 0.00042 + c.phase) * (0.0007 * bgInvMass) + scrollSpin * 0.32) * dt;
 
       c.impulseRx *= dampRot;
       c.impulseRy *= dampRot;
@@ -600,15 +604,15 @@
       const baseY = ay * cycleHeight;
       const wrappedY = ((baseY - unifiedScrollOffset) % cycleHeight + cycleHeight) % cycleHeight - wrapMargin;
 
-      const floatX = Math.sin(now * 0.00072 + c.phase) * 10 * scaleFactor * c.depth;
-      const floatY = Math.cos(now * 0.00060 + c.phase * 1.3) * 12 * scaleFactor * c.depth;
+      const floatX = Math.sin(now * 0.00072 + c.phase) * 10 * scaleFactor * bgDepth;
+      const floatY = Math.cos(now * 0.00060 + c.phase * 1.3) * 12 * scaleFactor * bgDepth;
       const cursorShiftX = isMobile
-        ? -pointer.nx * 14 * scaleFactor * c.depth
+        ? -pointer.nx * 14 * scaleFactor * bgDepth * bgMassRatio
         : -pointer.nx * 30 * scaleFactor * c.depth;
       const cursorShiftY = isMobile
-        ? -pointer.ny * 10 * scaleFactor * c.depth
+        ? -pointer.ny * 10 * scaleFactor * bgDepth * bgMassRatio
         : -pointer.ny * 20 * scaleFactor * c.depth;
-      const velocityDriftX = normScrollVel * (ax < 0.5 ? -0.24 : 0.24) * scaleFactor * c.depth;
+      const velocityDriftX = normScrollVel * (ax < 0.5 ? -0.24 : 0.24) * scaleFactor * bgDepth * bgMassRatio;
 
       const screenX = ax * width + floatX + cursorShiftX + velocityDriftX + c.offsetX;
       const screenY = wrappedY + floatY + cursorShiftY + c.offsetY;
@@ -621,10 +625,10 @@
           const factor = (1 - dist / shockwaveRadius) * shockwave.strength;
           const dirX = dist < 12 * scaleFactor ? 0.65 : dx / (dist + 24 * scaleFactor);
           const dirY = dist < 12 * scaleFactor ? -0.65 : dy / (dist + 24 * scaleFactor);
-          c.impulseRx += dirY * factor * (0.062 * INV_MASS) * dt;
-          c.impulseRy += dirX * factor * (0.062 * INV_MASS) * dt;
-          c.offsetX += dirX * factor * (5.89 * INV_MASS) * posScale * dt;
-          c.offsetY += dirY * factor * (5.89 * INV_MASS) * posScale * dt;
+          c.impulseRx += dirY * factor * (0.062 * bgInvMass) * dt;
+          c.impulseRy += dirX * factor * (0.062 * bgInvMass) * dt;
+          c.offsetX += dirX * factor * (5.89 * bgInvMass) * posScale * dt;
+          c.offsetY += dirY * factor * (5.89 * bgInvMass) * posScale * dt;
         }
       }
 
@@ -662,8 +666,8 @@
         screenX,
         screenY,
         radius,
-        c.rx + (isMobile ? pointer.ny * 0.14 * c.depth : pointer.ny * 0.18 * c.depth),
-        c.ry + (isMobile ? pointer.nx * 0.18 * c.depth : pointer.nx * 0.24 * c.depth),
+        c.rx + (isMobile ? pointer.ny * 0.14 * bgDepth * bgMassRatio : pointer.ny * 0.18 * c.depth),
+        c.ry + (isMobile ? pointer.nx * 0.18 * bgDepth * bgMassRatio : pointer.nx * 0.24 * c.depth),
         c.rz,
         isMobile ? c.opacity * 0.82 : c.opacity,
         nearGlow,

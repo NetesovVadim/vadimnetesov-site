@@ -3919,6 +3919,9 @@
       const href = link.getAttribute('href');
       if (href && href.startsWith('#')) {
         e.preventDefault();
+        if (isMobileViewport() && link.classList.contains('hero-photo-link')) {
+          return;
+        }
         smoothScrollToSelector(href, {
           gentle:
             link.classList.contains('hero-photo-link') ||
@@ -4137,6 +4140,8 @@
   let lastChevronMask = -1;
   let lastBridgePointerDisabled = false;
   let lastMobileBridgeRatio = -1;
+  let lastMobileBridgeY = null;
+  const MOBILE_BRIDGE_START_OFFSET = 26;
   let scrollEventRafId = null;
 
   let currentBelowHeroPull = 0;
@@ -4175,13 +4180,25 @@
           ? 1
           : (fadeStart - bridgeViewY) / Math.max(1, fadeStart - fadeEnd);
     const ratio = softPullEase(raw);
-    if (lastMobileBridgeRatio === ratio) return;
-    if (ratio > 0.004 && ratio < 1 && lastMobileBridgeRatio >= 0 && Math.abs(ratio - lastMobileBridgeRatio) < 0.004) return;
+    const riseRange = Math.max(120, bridgeTop - fadeStart);
+    const riseRaw = cachedReducedMotion ? 1 : Math.max(0, Math.min(1, scrollTop / riseRange));
+    const riseEase = softPullEase(riseRaw);
+    const yPx = cachedReducedMotion ? 0 : MOBILE_BRIDGE_START_OFFSET * (1 - riseEase) - 14 * ratio;
+
+    if (
+      lastMobileBridgeY !== null &&
+      Math.abs(yPx - lastMobileBridgeY) < 0.15 &&
+      Math.abs(ratio - lastMobileBridgeRatio) < 0.004
+    ) {
+      return;
+    }
     lastMobileBridgeRatio = ratio;
+    lastMobileBridgeY = yPx;
+
+    bridgeWrap.style.transform = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
 
     if (ratio <= 0.004) {
       if (bridgeWrap.style.opacity) bridgeWrap.style.opacity = '';
-      if (bridgeWrap.style.transform) bridgeWrap.style.transform = '';
       if (lastBridgePointerDisabled) {
         lastBridgePointerDisabled = false;
         bridgeWrap.style.pointerEvents = '';
@@ -4190,7 +4207,6 @@
     }
 
     bridgeWrap.style.opacity = (1 - ratio).toFixed(3);
-    bridgeWrap.style.transform = `translate3d(0, ${(-14 * ratio).toFixed(2)}px, 0)`;
     const disablePtr = ratio > 0.7;
     if (disablePtr !== lastBridgePointerDisabled) {
       lastBridgePointerDisabled = disablePtr;
@@ -4220,6 +4236,7 @@
       return;
     }
     lastMobileBridgeRatio = -1;
+    lastMobileBridgeY = null;
     const clamped = Math.max(0, Math.min(maxPull, px));
     if (lastAppliedPullPx >= 0 && Math.abs(clamped - lastAppliedPullPx) < 0.005) return;
     lastAppliedPullPx = clamped;
@@ -4433,6 +4450,7 @@
           if (isReviewsAnimating) cancelReviewsAnimations(true);
           cachedReviewsBtnHeight = 0;
           lastMobileBridgeRatio = -1;
+          lastMobileBridgeY = null;
           syncPortfolioDrawerPosition();
         }
 
