@@ -2801,6 +2801,10 @@ body.page-leaving .site-header {
     letter-spacing: 0.14em;
   }
 
+  .bridge-chevron {
+    transition: none;
+  }
+
   .bridge-chevron.is-lit,
   .portfolio-bridge:hover .bridge-chevron {
     filter: none;

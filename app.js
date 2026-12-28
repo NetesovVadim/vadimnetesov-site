@@ -4138,6 +4138,8 @@
   let lastActiveNavId = null;
   let lastNavCheckY = -999;
   let lastChevronMask = -1;
+  let lastMobileChevronProgress = -1;
+  let mobileChevronsStyled = false;
   let lastBridgePointerDisabled = false;
   let lastMobileBridgeRatio = -1;
   let lastMobileBridgeY = null;
@@ -4386,15 +4388,54 @@
     updateBelowHeroPullTarget(scrollTop, immediatePull === true);
 
     if (bridgeChevrons.length === 3) {
-      const mask =
-        (scrollTop > 12 ? 1 : 0) |
-        (scrollTop > 65 ? 2 : 0) |
-        (scrollTop > 135 ? 4 : 0);
-      if (mask !== lastChevronMask) {
-        lastChevronMask = mask;
-        bridgeChevrons[0].classList.toggle('is-lit', (mask & 1) !== 0);
-        bridgeChevrons[1].classList.toggle('is-lit', (mask & 2) !== 0);
-        bridgeChevrons[2].classList.toggle('is-lit', (mask & 4) !== 0);
+      if (isMobileViewport() && bridgeWrap) {
+        if (lastChevronMask !== 0) {
+          lastChevronMask = 0;
+          bridgeChevrons[0].classList.remove('is-lit');
+          bridgeChevrons[1].classList.remove('is-lit');
+          bridgeChevrons[2].classList.remove('is-lit');
+        }
+        const vh = window.innerHeight || 800;
+        const bridgeTop = cachedBridgeDocTop > 0 ? cachedBridgeDocTop : (cachedBridgeDocTop = docOffsetTop(bridgeWrap));
+        const bridgeVisualY =
+          bridgeTop - scrollTop + (lastMobileBridgeY !== null ? lastMobileBridgeY : MOBILE_BRIDGE_START_OFFSET);
+        const startY = vh * 0.82;
+        const endY = vh * 0.40;
+        const p = Math.max(0, Math.min(1, (startY - bridgeVisualY) / Math.max(1, startY - endY)));
+        if (
+          lastMobileChevronProgress < 0 ||
+          Math.abs(p - lastMobileChevronProgress) >= 0.004 ||
+          (p === 0 && lastMobileChevronProgress !== 0) ||
+          (p === 1 && lastMobileChevronProgress !== 1)
+        ) {
+          lastMobileChevronProgress = p;
+          mobileChevronsStyled = true;
+          for (let i = 0; i < 3; i++) {
+            const segRaw = Math.max(0, Math.min(1, (p - i * 0.26) / 0.48));
+            const segEase = segRaw * segRaw * (3 - 2 * segRaw);
+            const alpha = 0.20 + 0.72 * segEase;
+            bridgeChevrons[i].style.color = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          }
+        }
+      } else {
+        if (mobileChevronsStyled) {
+          mobileChevronsStyled = false;
+          lastMobileChevronProgress = -1;
+          lastChevronMask = -1;
+          for (let i = 0; i < 3; i++) {
+            bridgeChevrons[i].style.color = '';
+          }
+        }
+        const mask =
+          (scrollTop > 12 ? 1 : 0) |
+          (scrollTop > 65 ? 2 : 0) |
+          (scrollTop > 135 ? 4 : 0);
+        if (mask !== lastChevronMask) {
+          lastChevronMask = mask;
+          bridgeChevrons[0].classList.toggle('is-lit', (mask & 1) !== 0);
+          bridgeChevrons[1].classList.toggle('is-lit', (mask & 2) !== 0);
+          bridgeChevrons[2].classList.toggle('is-lit', (mask & 4) !== 0);
+        }
       }
     }
 
