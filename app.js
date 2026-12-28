@@ -131,7 +131,7 @@
       accentRgb: "34, 197, 94",
       accentHex: "#22c55e",
       tabBlur: 0.7,
-      tabThumb: "./portfolio/previews/danil1-dum.jpg"
+      tabThumb: "./portfolio/previews/danil1-dum.webp"
     },
     {
       id: "youtube",
@@ -142,7 +142,7 @@
       accentRgb: "236, 72, 153",
       accentHex: "#ec4899",
       tabBlur: 0.7,
-      tabThumb: "./portfolio/youtube/yt-3-elfin4ik.jpg"
+      tabThumb: "./portfolio/youtube/yt-3-elfin4ik.webp"
     },
     {
       id: "vk",
@@ -153,7 +153,7 @@
       accentRgb: "89, 0, 255",
       accentHex: "#5900ff",
       tabBlur: 0.7,
-      tabThumb: "./portfolio/vk/vk-9.jpg"
+      tabThumb: "./portfolio/vk/vk-9.webp"
     },
     {
       id: "banners",
@@ -164,7 +164,7 @@
       accentRgb: "250, 204, 21",
       accentHex: "#facc15",
       tabBlur: 0.7,
-      tabThumb: "./portfolio/banners/banner-4-pila.jpg"
+      tabThumb: "./portfolio/banners/banner-4-pila.webp"
     },
     {
       id: "avatars",
@@ -175,7 +175,7 @@
       accentRgb: "255, 255, 255",
       accentHex: "#ffffff",
       tabBlur: 0.7,
-      tabThumb: "./portfolio/avatars/8.jpg"
+      tabThumb: "./portfolio/avatars/8.webp"
     }
   ];
   // @PORTFOLIO_FOLDERS_END
@@ -195,7 +195,7 @@
       title: "Данил1 Дум",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/danil1-dum.jpg"
+      imageUrl: "./portfolio/previews/danil1-dum.webp"
     },
     {
       id: "previews-upload-1798361635704-g86w",
@@ -205,7 +205,7 @@
       title: "Артём Ериден2",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/arte-m-eriden2.jpg"
+      imageUrl: "./portfolio/previews/arte-m-eriden2.webp"
     },
     {
       id: "previews-upload-1797754608778-uaoo",
@@ -215,7 +215,7 @@
       title: "без антены",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/bez-anteny.jpg"
+      imageUrl: "./portfolio/previews/bez-anteny.webp"
     },
     {
       id: "previews-upload-1797754580146-m687",
@@ -225,7 +225,7 @@
       title: "пожиратель сваги 15",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/pozhiratel-svagi-15.jpg"
+      imageUrl: "./portfolio/previews/pozhiratel-svagi-15.webp"
     },
     {
       id: "previews-upload-1797754599751-7obi",
@@ -235,7 +235,7 @@
       title: "Колда копия",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/kolda-kopiya.jpg"
+      imageUrl: "./portfolio/previews/kolda-kopiya.webp"
     },
     {
       id: "previews-upload-1797754621188-rmfc",
@@ -245,7 +245,7 @@
       title: "АндрейПомидор3",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/andrei-pomidor3.jpg"
+      imageUrl: "./portfolio/previews/andrei-pomidor3.webp"
     },
     {
       id: "previews-upload-1797754650214-g7wz",
@@ -255,7 +255,7 @@
       title: "ytCorzon18.1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/ytcorzon18-1.jpg"
+      imageUrl: "./portfolio/previews/ytcorzon18-1.webp"
     },
     {
       id: "previews-upload-1797754093437-ff51",
@@ -265,7 +265,7 @@
       title: "avitopozitiv4",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/avitopozitiv4.jpg"
+      imageUrl: "./portfolio/previews/avitopozitiv4.webp"
     },
     {
       id: "previews-upload-1797753534953-9hh0",
@@ -275,7 +275,7 @@
       title: "АндрейПомидор1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/andrei-pomidor1.jpg"
+      imageUrl: "./portfolio/previews/andrei-pomidor1.webp"
     },
     {
       id: "previews-upload-1797753534183-93in",
@@ -285,7 +285,7 @@
       title: "Памич7",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/pamich7.jpg"
+      imageUrl: "./portfolio/previews/pamich7.webp"
     },
     {
       id: "previews-upload-1797754626736-v9py",
@@ -295,7 +295,7 @@
       title: "КИВИ5",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/kivi5.jpg"
+      imageUrl: "./portfolio/previews/kivi5.webp"
     },
     {
       id: "previews-upload-1797753644833-wo47",
@@ -305,7 +305,7 @@
       title: "пожиратель сваги 13",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/pozhiratel-svagi-13.jpg"
+      imageUrl: "./portfolio/previews/pozhiratel-svagi-13.webp"
     },
     {
       id: "previews-upload-1797753534398-xha0",
@@ -315,7 +315,7 @@
       title: "BlackSpal6",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/blackspal6.jpg"
+      imageUrl: "./portfolio/previews/blackspal6.webp"
     },
     {
       id: "prev-real-12",
@@ -324,7 +324,7 @@
       year: "2026",
       title: "Превью «Глазами старичка»",
       badge: "1920×1080 • APEX LEGENDS",
-      imageUrl: "./portfolio/previews/preview-12-apex.jpg",
+      imageUrl: "./portfolio/previews/preview-12-apex.webp",
       story: "Насыщенная игровая обложка с трёхуровневой композицией героев, неоновыми акцентами и фактурным заголовком во всю ширину кадра.",
       deliverables: [
         "Сборка героев и динамичных элементов переднего плана",
@@ -340,7 +340,7 @@
       title: "Каракуля1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/karakulya1.jpg"
+      imageUrl: "./portfolio/previews/karakulya1.webp"
     },
     {
       id: "previews-upload-1797753776217-0si5",
@@ -350,7 +350,7 @@
       title: "avitopozitiv9",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/avitopozitiv9.jpg"
+      imageUrl: "./portfolio/previews/avitopozitiv9.webp"
     },
     {
       id: "prev-real-10",
@@ -359,7 +359,7 @@
       year: "2026",
       title: "Превью «Самая быстрая BMW в мире!»",
       badge: "1920×1080 • AUTO",
-      imageUrl: "./portfolio/previews/preview-10-bmw.jpg",
+      imageUrl: "./portfolio/previews/preview-10-bmw.webp",
       story: "Автомобильное превью с динамикой трека, дымом из-под колёс, портретами ведущих по краям и крупным заголовком в центре.",
       deliverables: [
         "Ретушь автомобиля и проработка движения трека",
@@ -375,7 +375,7 @@
       title: "МихаилР1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/mihailr1.jpg"
+      imageUrl: "./portfolio/previews/mihailr1.webp"
     },
     {
       id: "previews-upload-1797753534728-rtxg",
@@ -385,7 +385,7 @@
       title: "BlackSpal5",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/blackspal5.jpg"
+      imageUrl: "./portfolio/previews/blackspal5.webp"
     },
     {
       id: "previews-upload-1797753534614-u3c1",
@@ -395,7 +395,7 @@
       title: "avitopozitiv11",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/avitopozitiv11.jpg"
+      imageUrl: "./portfolio/previews/avitopozitiv11.webp"
     },
     {
       id: "previews-upload-1797753644724-m033",
@@ -405,7 +405,7 @@
       title: "Вальха2.1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/valha2-1.jpg"
+      imageUrl: "./portfolio/previews/valha2-1.webp"
     },
     {
       id: "previews-upload-1797753776360-hr81",
@@ -415,7 +415,7 @@
       title: "Савелий1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/savelii-1.jpg"
+      imageUrl: "./portfolio/previews/savelii-1.webp"
     },
     {
       id: "previews-upload-1797753800810-u3tg",
@@ -425,7 +425,7 @@
       title: "Кирилл2",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/kirill2.jpg"
+      imageUrl: "./portfolio/previews/kirill2.webp"
     },
     {
       id: "previews-upload-1797753645166-43rl",
@@ -435,7 +435,7 @@
       title: "апс",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/aps.jpg"
+      imageUrl: "./portfolio/previews/aps.webp"
     },
     {
       id: "previews-upload-1797754347460-9vbi",
@@ -445,7 +445,7 @@
       title: "Чифтейн4201 мир танков1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/chiftei-n4201-mir-tankov1.jpg"
+      imageUrl: "./portfolio/previews/chiftei-n4201-mir-tankov1.webp"
     },
     {
       id: "previews-upload-1797754397071-o29m",
@@ -455,7 +455,7 @@
       title: "avitoVladimir1.1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/avitovladimir1-1.jpg"
+      imageUrl: "./portfolio/previews/avitovladimir1-1.webp"
     },
     {
       id: "previews-upload-1797754347681-d8g8",
@@ -465,7 +465,7 @@
       title: "вышибулкин3 не заходи 1",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/vyshibulkin3-ne-zahodi-1.jpg"
+      imageUrl: "./portfolio/previews/vyshibulkin3-ne-zahodi-1.webp"
     },
     {
       id: "previews-upload-1797753700822-6w4b",
@@ -475,7 +475,7 @@
       title: "пожиратель сваги 14",
       badge: "16:9",
       format: "16:9",
-      imageUrl: "./portfolio/previews/pozhiratel-svagi-14.jpg"
+      imageUrl: "./portfolio/previews/pozhiratel-svagi-14.webp"
     },
     {
       id: "vk-real-1",
@@ -485,7 +485,7 @@
       title: "Оформление сообщества ВК — Кейс #1",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-1.jpg"
+      imageUrl: "./portfolio/vk/vk-1.webp"
     },
     {
       id: "vk-real-2",
@@ -495,7 +495,7 @@
       title: "Оформление сообщества ВК — Кейс #2",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-2.jpg"
+      imageUrl: "./portfolio/vk/vk-2.webp"
     },
     {
       id: "vk-real-7",
@@ -505,7 +505,7 @@
       title: "Оформление сообщества ВК — Кейс #7",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-7.jpg"
+      imageUrl: "./portfolio/vk/vk-7.webp"
     },
     {
       id: "vk-real-3",
@@ -515,7 +515,7 @@
       title: "Оформление сообщества ВК — Кейс #3",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-3.jpg"
+      imageUrl: "./portfolio/vk/vk-3.webp"
     },
     {
       id: "vk-real-5",
@@ -525,7 +525,7 @@
       title: "Оформление сообщества ВК — Кейс #5",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-5.jpg"
+      imageUrl: "./portfolio/vk/vk-5.webp"
     },
     {
       id: "vk-real-6",
@@ -535,7 +535,7 @@
       title: "Оформление сообщества ВК — Кейс #6",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-6.jpg"
+      imageUrl: "./portfolio/vk/vk-6.webp"
     },
     {
       id: "vk-real-4",
@@ -545,7 +545,7 @@
       title: "Оформление сообщества ВК — Кейс #4",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-4.jpg"
+      imageUrl: "./portfolio/vk/vk-4.webp"
     },
     {
       id: "vk-real-8",
@@ -555,7 +555,7 @@
       title: "Оформление сообщества ВК — Кейс #8",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-8.jpg"
+      imageUrl: "./portfolio/vk/vk-8.webp"
     },
     {
       id: "vk-real-9",
@@ -565,7 +565,7 @@
       title: "Оформление сообщества ВК — Кейс #9",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-9.jpg"
+      imageUrl: "./portfolio/vk/vk-9.webp"
     },
     {
       id: "vk-real-10",
@@ -575,7 +575,7 @@
       title: "Оформление сообщества ВК — Кейс #10",
       badge: "VK COVER",
       format: "vk-banner",
-      imageUrl: "./portfolio/vk/vk-10.jpg"
+      imageUrl: "./portfolio/vk/vk-10.webp"
     },
     {
       id: "yt-real-1-vrusher",
@@ -585,7 +585,7 @@
       title: "Шапка YouTube-канала VRUSHER — Большие челленджи",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-1-vrusher.jpg"
+      imageUrl: "./portfolio/youtube/yt-1-vrusher.webp"
     },
     {
       id: "yt-real-2-billiard",
@@ -595,7 +595,7 @@
       title: "Шапка YouTube-канала «Анатомия Бильярда»",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-2-billiard.jpg"
+      imageUrl: "./portfolio/youtube/yt-2-billiard.webp"
     },
     {
       id: "yt-real-3-elfin4ik",
@@ -605,7 +605,7 @@
       title: "Шапка YouTube-канала ELFIN4IK — Игровые стримы",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-3-elfin4ik.jpg"
+      imageUrl: "./portfolio/youtube/yt-3-elfin4ik.webp"
     },
     {
       id: "yt-real-4-vladoos",
@@ -615,7 +615,7 @@
       title: "Шапка YouTube-канала VLADOOS",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-4-vladoos.jpg"
+      imageUrl: "./portfolio/youtube/yt-4-vladoos.webp"
     },
     {
       id: "yt-real-5-already",
@@ -625,7 +625,7 @@
       title: "Шапка YouTube-канала ALREADY",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-5-already.jpg"
+      imageUrl: "./portfolio/youtube/yt-5-already.webp"
     },
     {
       id: "yt-real-6-saru",
@@ -635,7 +635,7 @@
       title: "Шапка YouTube-канала SARU",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-6-saru.jpg"
+      imageUrl: "./portfolio/youtube/yt-6-saru.webp"
     },
     {
       id: "yt-real-7-snova-sasha",
@@ -645,7 +645,7 @@
       title: "Шапка YouTube-канала «Снова Саша»",
       badge: "YOUTUBE BANNER",
       format: "yt-banner",
-      imageUrl: "./portfolio/youtube/yt-7-snova-sasha.jpg"
+      imageUrl: "./portfolio/youtube/yt-7-snova-sasha.webp"
     },
     {
       id: "banners-upload-1797753316076-wg2j",
@@ -656,7 +656,7 @@
       badge: "9:16",
       format: "9:16",
       matchHeight34: true,
-      imageUrl: "./portfolio/banners/avitomihailauto2.jpg"
+      imageUrl: "./portfolio/banners/avitomihailauto2.webp"
     },
     {
       id: "banners-split-1797753275761-0",
@@ -666,7 +666,7 @@
       title: "Рекламный баннер — Дмитрий Науменко #1",
       badge: "3:4",
       format: "3:4",
-      imageUrl: "./portfolio/banners/banner-1-naumenko.jpg"
+      imageUrl: "./portfolio/banners/banner-1-naumenko.webp"
     },
     {
       id: "banner-real-4-pila",
@@ -676,7 +676,7 @@
       title: "Инфографика товара — Мини-пила",
       badge: "INFOGRAPHICS • 3:4",
       format: "3:4",
-      imageUrl: "./portfolio/banners/banner-4-pila.jpg"
+      imageUrl: "./portfolio/banners/banner-4-pila.webp"
     },
     {
       id: "banner-real-7-malushev",
@@ -687,7 +687,7 @@
       badge: "BANNER • 9:16",
       format: "9:16",
       matchHeight34: true,
-      imageUrl: "./portfolio/banners/banner-7-malushev.jpg"
+      imageUrl: "./portfolio/banners/banner-7-malushev.webp"
     },
     {
       id: "banners-upload-1797754873634-v31s",
@@ -697,7 +697,7 @@
       title: "розыгрыш ко дню 14 февраля",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/banners/rozygrysh-ko-dnyu-14-fevralya.jpg"
+      imageUrl: "./portfolio/banners/rozygrysh-ko-dnyu-14-fevralya.webp"
     },
     {
       id: "banner-real-6-ardor-mouse",
@@ -707,7 +707,7 @@
       title: "Инфографика товара — Мышь Ardor",
       badge: "INFOGRAPHICS • 3:4",
       format: "3:4",
-      imageUrl: "./portfolio/banners/banner-6-ardor-mouse.jpg"
+      imageUrl: "./portfolio/banners/banner-6-ardor-mouse.webp"
     },
     {
       id: "banner-real-2-zeekr-gtarp",
@@ -717,7 +717,7 @@
       title: "Рекламный баннер — Конкурс Zeekr GTA RP",
       badge: "BANNER • 3:4",
       format: "3:4",
-      imageUrl: "./portfolio/banners/banner-2-zeekr-gtarp.jpg"
+      imageUrl: "./portfolio/banners/banner-2-zeekr-gtarp.webp"
     },
     {
       id: "banner-real-10-shootersound",
@@ -727,7 +727,7 @@
       title: "Рекламный баннер — ShooterSound",
       badge: "BANNER • 1:1",
       format: "1:1",
-      imageUrl: "./portfolio/banners/banner-10-shootersound.jpg"
+      imageUrl: "./portfolio/banners/banner-10-shootersound.webp"
     },
     {
       id: "avatars-upload-1797745944677-qajy",
@@ -737,7 +737,7 @@
       title: "8",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/8.jpg"
+      imageUrl: "./portfolio/avatars/8.webp"
     },
     {
       id: "avatars-upload-1797745944826-44da",
@@ -747,7 +747,7 @@
       title: "7",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/7.jpg"
+      imageUrl: "./portfolio/avatars/7.webp"
     },
     {
       id: "avatars-upload-1797745945205-b415",
@@ -757,7 +757,7 @@
       title: "4",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/4.jpg"
+      imageUrl: "./portfolio/avatars/4.webp"
     },
     {
       id: "avatars-upload-1797745945318-h7wv",
@@ -767,7 +767,7 @@
       title: "3",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/3.jpg"
+      imageUrl: "./portfolio/avatars/3.webp"
     },
     {
       id: "avatars-upload-1797745944971-spa6",
@@ -777,7 +777,7 @@
       title: "6",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/6.jpg"
+      imageUrl: "./portfolio/avatars/6.webp"
     },
     {
       id: "avatars-upload-1797746272016-1k9j",
@@ -787,7 +787,7 @@
       title: "Забелин1.1",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/zabelin1-1.jpg"
+      imageUrl: "./portfolio/avatars/zabelin1-1.webp"
     },
     {
       id: "avatars-upload-1797745868812-1aeh",
@@ -797,7 +797,7 @@
       title: "Арсентий11 копия",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/arsentii-11-kopiya.jpg"
+      imageUrl: "./portfolio/avatars/arsentii-11-kopiya.webp"
     },
     {
       id: "avatars-upload-1797746348621-5b6w",
@@ -807,7 +807,7 @@
       title: "DZe474iAHjKMliDDUdPlmcCkmNMCo2MRu1wRboRrAdVn8xdyRO6xTXHSKhOCONftv4kJ4O295MLtC5 MWq8n2jTIaiaMZw",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/dze474iahjkmliddudplmcckmnmco2mru1wrborradvn8xdy.jpg"
+      imageUrl: "./portfolio/avatars/dze474iahjkmliddudplmcckmnmco2mru1wrborradvn8xdy.webp"
     },
     {
       id: "avatars-upload-1797745945090-4t3u",
@@ -817,7 +817,7 @@
       title: "5",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/5.jpg"
+      imageUrl: "./portfolio/avatars/5.webp"
     },
     {
       id: "avatars-upload-1797745945431-aknr",
@@ -827,7 +827,7 @@
       title: "2",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/2.jpg"
+      imageUrl: "./portfolio/avatars/2.webp"
     },
     {
       id: "avatars-upload-1797745869282-d9vz",
@@ -837,7 +837,7 @@
       title: "Максим Колесников2",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/maksim-kolesnikov2.jpg"
+      imageUrl: "./portfolio/avatars/maksim-kolesnikov2.webp"
     },
     {
       id: "avatars-upload-1797746317974-2yzf",
@@ -847,7 +847,7 @@
       title: "Марат о4карик3",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/marat-o4karik3.jpg"
+      imageUrl: "./portfolio/avatars/marat-o4karik3.webp"
     },
     {
       id: "avatars-upload-1797745945554-vu6e",
@@ -857,7 +857,7 @@
       title: "1",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/1.jpg"
+      imageUrl: "./portfolio/avatars/1.webp"
     },
     {
       id: "avatars-upload-1797745869400-cn06",
@@ -867,7 +867,7 @@
       title: "Маятник4",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/mayatnik4.jpg"
+      imageUrl: "./portfolio/avatars/mayatnik4.webp"
     },
     {
       id: "avatars-upload-1797746348720-mqq1",
@@ -877,7 +877,7 @@
       title: "uE9Zb8ZrASu736p95pZuPe7kGAqK6RdV2kXq1iWcLE3zKqILEmn15f3063nbiA7qGFZjfAiSkdHra8NEIw1tKdlEOGdp Q",
       badge: "1:1",
       format: "1:1",
-      imageUrl: "./portfolio/avatars/ue9zb8zrasu736p95pzupe7kgaqk6rdv2kxq1iwcle3zkqil.jpg"
+      imageUrl: "./portfolio/avatars/ue9zb8zrasu736p95pzupe7kgaqk6rdv2kxq1iwcle3zkqil.webp"
     }
   ];
   // @PORTFOLIO_ITEMS_END
@@ -1411,7 +1411,7 @@
   let lastScrollActivityTs = 0;
   let activeFolderWarmingCount = 0;
   const prewarmedThumbImages = new Map();
-  const MAX_PREWARMED_THUMBS = 100;
+  const MAX_PREWARMED_THUMBS = 120;
 
   function runWhenScrollIdle(fn, minIdleMs = 240) {
     if (isAnyDrawerAnimating() || isBodyScrollLocked) {
@@ -1477,21 +1477,16 @@
       }
       const invokePump = () => {
         if (isAnyDrawerAnimating() || isBodyScrollLocked || (backgroundOnly && activeFolderWarmingCount > 0)) {
-          setTimeout(scheduleNext, 180);
+          setTimeout(scheduleNext, 160);
           return;
         }
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(pump, { timeout: backgroundOnly ? 500 : 250 });
-        } else {
-          setTimeout(pump, backgroundOnly ? 32 : 16);
+        if (backgroundOnly && performance.now() - lastScrollActivityTs < 80) {
+          setTimeout(scheduleNext, 90);
+          return;
         }
+        setTimeout(pump, backgroundOnly ? 16 : 8);
       };
-      if (backgroundOnly) {
-        const idleMs = isMobileViewport() ? 220 : 160;
-        runWhenScrollIdle(invokePump, idleMs);
-      } else {
-        invokePump();
-      }
+      invokePump();
     }
     function pump() {
       if (document.hidden) {
@@ -1499,12 +1494,11 @@
         return;
       }
       if (isAnyDrawerAnimating() || isBodyScrollLocked || (backgroundOnly && activeFolderWarmingCount > 0)) {
-        setTimeout(scheduleNext, 180);
+        setTimeout(scheduleNext, 160);
         return;
       }
-      const idleMs = isMobileViewport() ? 220 : 160;
-      if (backgroundOnly && performance.now() - lastScrollActivityTs < idleMs) {
-        runWhenScrollIdle(pump, idleMs);
+      if (backgroundOnly && performance.now() - lastScrollActivityTs < 80) {
+        setTimeout(scheduleNext, 90);
         return;
       }
       while (qIdx < urls.length) {
@@ -2871,35 +2865,35 @@
     {
       id: "review-1",
       name: "Андрей",
-      avatar: "./assets/reviews/avatar-1-andrey.jpg",
+      avatar: "./assets/reviews/avatar-1-andrey.webp",
       rating: 5,
       text: "Заказываю второй раз, в выходные очень срочно нужна была пикча, очень оперативно и качественно была сделана превьюшка.\nМаксимум профессионализма/все детали и поправки учтены - лучший в мире за работой!"
     },
     {
       id: "review-2",
       name: "Маргарита",
-      avatar: "./assets/reviews/avatar-2-margarita.jpg",
+      avatar: "./assets/reviews/avatar-2-margarita.webp",
       rating: 5,
       text: "Благодарна Вадиму за работу! Выполнение качественное, все пожелания были учтены! А самое главное работа выполнена супер оперативно, за что у меня отдельная благодарность! Буду обращаться еще!"
     },
     {
       id: "review-3",
       name: "Alexander Ivanov",
-      avatar: "./assets/reviews/avatar-3-alexander.jpg",
+      avatar: "./assets/reviews/avatar-3-alexander.webp",
       rating: 5,
       text: "Все сделали быстро, качественно и в срок. Учтены все пожелания по стилистике канала. Соотношение цена/качество — отличное. Рекомендую как надежного специалиста по оформлению YouTube. Спасибо огромное Вам !"
     },
     {
       id: "review-4",
       name: "Бицан",
-      avatar: "./assets/reviews/avatar-4-bitsan.jpg",
+      avatar: "./assets/reviews/avatar-4-bitsan.webp",
       rating: 5,
       text: "Рекомендую! Прекрасный специалист и порядочный человек. Списались, договорились о сотрудничестве. Дал понять какое превью мне нужно и человек сразу схватил то, что я хотел передать. По итогу произвёл оплату и спустя обговоренное время получил превью. Оно получилось намного лучше, чем я себе представлял. Превью просто шикарно. Качество и самое главное оперативность - это про этого дизайнера. Обязательно обращусь ещё и всем советую. Высокое качество и приятная цена. Выше всяких похвал!"
     },
     {
       id: "review-23",
       name: "Владислав Воевудский",
-      avatar: "./assets/reviews/avatar-23-vladislav-voevudskiy.jpg",
+      avatar: "./assets/reviews/avatar-23-vladislav-voevudskiy.webp",
       rating: 5,
       text: "Всё Топ! Заказываю на постоянку, если что-то не нравится, моментально переделывают! ;)",
       reply: "Сотрудничаем уже больше 3 лет. Оформил более 380 превью только для его канала"
@@ -2907,14 +2901,14 @@
     {
       id: "review-8",
       name: "Rotaletr Rot",
-      avatar: "./assets/reviews/avatar-8-rotaletr.jpg",
+      avatar: "./assets/reviews/avatar-8-rotaletr.webp",
       rating: 5,
       text: "заказал превью, сделал всё очень быстро и качественно. сразу обговорили все детали и они были на превью. буду заказывать ещё, спасибо огромное дизайнеру! Всем советую!"
     },
     {
       id: "review-5",
       name: "Владислав",
-      avatar: "./assets/reviews/avatar-5-vladislav.jpg",
+      avatar: "./assets/reviews/avatar-5-vladislav.webp",
       rating: 5,
       text: "Очень классный дизайнер, получилась шикарная работа, всё быстро и чётко делал, если просил что то передалть или что то добавить, он не спорил с мнением и просто выполнял свою работу, результат работы скидывал очень быстро, ко всем требованиям и изменениям относился с пониманием. Дизайнер очень добрый по общению, цена не высокая, по этому рекомендую!"
     },
@@ -2928,14 +2922,14 @@
     {
       id: "review-7",
       name: "Дмитрий Науменко",
-      avatar: "./assets/reviews/avatar-7-dmitry.jpg",
+      avatar: "./assets/reviews/avatar-7-dmitry.webp",
       rating: 5,
       text: "Случайно наткнулся на сообщество, просмотрев несколько работ решил довериться и не прогадал!\nДолго не пришлось объяснять, Вадим профессионал своего дела, сразу понял и предложил варианты. Работа была выполнена также быстро и качественно.\nРезультатом полностью доволен, будем сотрудничать дальше!\n\nРекомендую!!!!"
     },
     {
       id: "review-9",
       name: "Матвей Ширин",
-      avatar: "./assets/reviews/avatar-9-matvey-shirin.jpg",
+      avatar: "./assets/reviews/avatar-9-matvey-shirin.webp",
       rating: 5,
       text: "списались, сразу понял мой запрос и быстро сделал превью как и быстро выполнил все правки. Идеально выполненная работа, мне всё понравилось"
     },
@@ -2949,70 +2943,70 @@
     {
       id: "review-11",
       name: "Данил",
-      avatar: "./assets/reviews/avatar-11-danil.jpg",
+      avatar: "./assets/reviews/avatar-11-danil.webp",
       rating: 5,
       text: "Дизайнер отвечает быстро, прислушивается к пожеланиям, а главное делает свою работу в срок и качественно. Еще и цены на услуги не кусаются, всем доволен"
     },
     {
       id: "review-12",
       name: "Алексей | RE.TRADESPB",
-      avatar: "./assets/reviews/avatar-12-aleksey.jpg",
+      avatar: "./assets/reviews/avatar-12-aleksey.webp",
       rating: 5,
       text: "Заказывал превью у Вадима, получилось отлично, даже лучше чем ожидал. С первого раза сделал грамотно и по тз. Можно смело обращаться 🤝"
     },
     {
       id: "review-13",
       name: "Владислав Цепелев",
-      avatar: "./assets/reviews/avatar-13-vladislav.jpg",
+      avatar: "./assets/reviews/avatar-13-vladislav.webp",
       rating: 5,
       text: "Идеально выполненная работа! Передал мысль и идею превью и прислал пару ориентиров референсов. По итогу получил прекрасный итог!\n\nВадим, сразу слышит и чувствует ваш запрос, поэтому я полностью рекомендую работу в ним и гарантирую вам, что результат вас безумно порадует!\n\nЕсли выбираете себе дизайнера, обязательно обращайтесь к Вадиму!"
     },
     {
       id: "review-22",
       name: "Павел Храмков",
-      avatar: "./assets/reviews/avatar-22-pavel-khramkov.jpg",
+      avatar: "./assets/reviews/avatar-22-pavel-khramkov.webp",
       rating: 5,
       text: "несомненно 5! Супер качество, офигенные продуманные до мелочей идеи. Вежливый и понимающий дизайнер и крутейшие работы. всегда заказываю только у них. спасибо вам за ваш труд! как раз вот на следующий ролик превью заказал."
     },
     {
       id: "review-15",
       name: "Андрей",
-      avatar: "./assets/reviews/avatar-15-andrey.jpg",
+      avatar: "./assets/reviews/avatar-15-andrey.webp",
       rating: 5,
       text: "Срочно нужно было превью, из многих объявлений удалось связаться только с ним!\nРабота сделана была быстро и качественно!\nСпасибо!"
     },
     {
       id: "review-16",
       name: "Сергей Логинов",
-      avatar: "./assets/reviews/avatar-16-sergey.jpg",
+      avatar: "./assets/reviews/avatar-16-sergey.webp",
       rating: 5,
       text: "Сделал все так как нужно. Оформлением я остался доволен. Сделал все профессионально, результатом я доволен, буду заказывать вновь. Так-же хочу подметить культурное общение с клиентом, полное сопровождение по дизайну, оперативное выполнение работы, буквально 3 дня и дизайн готов. Рекомендую!"
     },
     {
       id: "review-17",
       name: "Павел Пермяков",
-      avatar: "./assets/reviews/avatar-17-pavel-permyakov.jpg",
+      avatar: "./assets/reviews/avatar-17-pavel-permyakov.webp",
       rating: 5,
       text: "Задача такая: необходимо было взять детали одного референса и перенести на другой с некоторыми доработками. Результатом доволен более чем, поскольку первый раз подобной услугой пользовался и немного переживал. Думаю продолжить сотрудничество с данным сообществом, поскольку есть еще задачи)"
     },
     {
       id: "review-18",
       name: "Константин Кондратьев",
-      avatar: "./assets/reviews/avatar-18-konstantin.jpg",
+      avatar: "./assets/reviews/avatar-18-konstantin.webp",
       rating: 5,
       text: "Сделали все по красоте, заказываю тут не первый раз, и уверен что не последний. Всем рекомендую, снова и снова выдает шикарный результат 🔥"
     },
     {
       id: "review-19",
       name: "Максим Игоревич",
-      avatar: "./assets/reviews/avatar-19-maksim.jpg",
+      avatar: "./assets/reviews/avatar-19-maksim.webp",
       rating: 5,
       text: "отвечают довольно быстро , все обговорили и перед оформлением спросили детали ( все сделали по деталям как и обговаривали ) да и еще и скидку сделали👍 сделали быстро и одного дня не прошло , буду еще заказывать 🫶"
     },
     {
       id: "review-20",
       name: "Кирилл Московский",
-      avatar: "./assets/reviews/avatar-20-kirill.jpg",
+      avatar: "./assets/reviews/avatar-20-kirill.webp",
       rating: 5,
       text: "Все очень понравилось ⚡ Отзывчивые ребята работают, быстро и качественно все оформили за небольшую цену. Буду чаще тут заказывать!🙂↕️"
     },
@@ -3033,7 +3027,7 @@
     {
       id: "review-24",
       name: "Сергей Королев",
-      avatar: "./assets/reviews/avatar-24-sergey-korolev.jpg",
+      avatar: "./assets/reviews/avatar-24-sergey-korolev.webp",
       rating: 5,
       text: "Заказал несколько привью, шапку, аватарку на канал. Всем доволен более чем. Получилось интересно сочно и со вкусом. Очень нравиться отдача и результат)"
     }
@@ -4839,70 +4833,33 @@
       }
     }
     if (!queue.length) return;
-    prewarmThumbQueue(queue, isMobileViewport() ? 2 : 3, true);
+    prewarmThumbQueue(queue, isMobileViewport() ? 3 : 5, true);
   }
 
   function prewarmVisibleImages() {
+    if (isAnyDrawerAnimating() || isBodyScrollLocked) {
+      runWhenScrollIdle(prewarmVisibleImages, 160);
+      return;
+    }
     const imgs = Array.from(
       document.querySelectorAll('.majestic-tab-art, #reviews-grid .reviewer-avatar img')
     );
-    if (isMobileViewport()) {
-      if (isAnyDrawerAnimating() || isBodyScrollLocked) {
-        runWhenScrollIdle(prewarmVisibleImages, 220);
-        return;
-      }
-      for (let i = 0; i < imgs.length; i++) {
-        if (imgs[i].loading === 'lazy') imgs[i].loading = 'eager';
-      }
-      prewarmAllPortfolioThumbs();
-      return;
+    for (let i = 0; i < imgs.length; i++) {
+      if (imgs[i].loading === 'lazy') imgs[i].loading = 'eager';
     }
-    let idx = 0;
-    function decodeNext() {
-      runWhenScrollIdle(() => {
-        if (idx >= imgs.length) {
-          if (!isMobileViewport()) {
-            runWhenScrollIdle(ensureExtraReviewsRendered, 400);
-          }
-          prewarmAllPortfolioThumbs();
-          return;
-        }
-        const img = imgs[idx++];
-        if (img.loading === 'lazy') img.loading = 'eager';
-        const scheduleNext = () => {
-          if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(decodeNext, { timeout: 500 });
-          } else {
-            setTimeout(decodeNext, isMobileViewport() ? 40 : 35);
-          }
-        };
-        if (isMobileViewport()) {
-          scheduleNext();
-        } else if (typeof img.decode === 'function') {
-          img.decode().then(scheduleNext, scheduleNext);
-        } else {
-          scheduleNext();
-        }
-      }, isMobileViewport() ? 220 : 180);
+    prewarmAllPortfolioThumbs();
+    if (!isMobileViewport()) {
+      runWhenScrollIdle(ensureExtraReviewsRendered, 400);
     }
-    decodeNext();
   }
 
   function schedulePostLoadPrewarm() {
-    const run = () => {
-      runWhenScrollIdle(() => {
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(prewarmVisibleImages, { timeout: 800 });
-        } else {
-          setTimeout(prewarmVisibleImages, 200);
-        }
-      }, isMobileViewport() ? 220 : 180);
-    };
-    const delayAfterLoad = isMobileViewport() ? 450 : 650;
-    if (document.readyState === 'complete') {
-      setTimeout(run, delayAfterLoad);
+    const startDelay = isMobileViewport() ? 220 : 180;
+    const trigger = () => setTimeout(prewarmVisibleImages, startDelay);
+    if (document.readyState !== 'loading') {
+      trigger();
     } else {
-      window.addEventListener('load', () => setTimeout(run, delayAfterLoad), { once: true });
+      document.addEventListener('DOMContentLoaded', trigger, { once: true });
     }
   }
 
