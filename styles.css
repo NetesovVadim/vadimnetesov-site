@@ -2793,7 +2793,7 @@ body.page-leaving .site-header {
   .portfolio-bridge-wrap {
     padding-top: 34px;
     padding-bottom: 4px;
-    transform: translate3d(0, 26px, 0);
+    transform: translate3d(0, 60px, 0);
   }
 
   .bridge-label {

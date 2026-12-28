@@ -4141,7 +4141,7 @@
   let lastBridgePointerDisabled = false;
   let lastMobileBridgeRatio = -1;
   let lastMobileBridgeY = null;
-  const MOBILE_BRIDGE_START_OFFSET = 26;
+  const MOBILE_BRIDGE_START_OFFSET = 60;
   let scrollEventRafId = null;
 
   let currentBelowHeroPull = 0;
