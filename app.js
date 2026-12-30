@@ -1245,6 +1245,7 @@
           portfolioDrawer.classList.remove('is-open', 'is-settled');
           portfolioDrawer.setAttribute('aria-hidden', 'true');
           portfolioDrawer.inert = true;
+          disconnectPortfolioBatchObserver();
           if (foldersGrid && portfolioDrawer.parentElement === foldersGrid) {
             foldersGrid.insertAdjacentElement('afterend', portfolioDrawer);
           }
@@ -1459,20 +1460,25 @@
     let qIdx = 0;
     let activeWorkers = concurrency;
     let queueReleased = false;
+    let waitingForVis = 0;
     function releaseQueue() {
       if (queueReleased || backgroundOnly) return;
       queueReleased = true;
       activeFolderWarmingCount = Math.max(0, activeFolderWarmingCount - 1);
     }
+    function onVisResume() {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', onVisResume);
+      const count = waitingForVis;
+      waitingForVis = 0;
+      for (let i = 0; i < count; i++) pump();
+    }
     function scheduleNext() {
       if (document.hidden) {
-        const onVis = () => {
-          if (!document.hidden) {
-            document.removeEventListener('visibilitychange', onVis);
-            pump();
-          }
-        };
-        document.addEventListener('visibilitychange', onVis);
+        if (waitingForVis === 0) {
+          document.addEventListener('visibilitychange', onVisResume);
+        }
+        waitingForVis += 1;
         return;
       }
       const invokePump = () => {
@@ -1480,8 +1486,8 @@
           setTimeout(scheduleNext, 160);
           return;
         }
-        if (backgroundOnly && performance.now() - lastScrollActivityTs < 80) {
-          setTimeout(scheduleNext, 90);
+        if (backgroundOnly && performance.now() - lastScrollActivityTs < 160) {
+          setTimeout(scheduleNext, 120);
           return;
         }
         setTimeout(pump, backgroundOnly ? 16 : 8);
@@ -1497,8 +1503,8 @@
         setTimeout(scheduleNext, 160);
         return;
       }
-      if (backgroundOnly && performance.now() - lastScrollActivityTs < 80) {
-        setTimeout(scheduleNext, 90);
+      if (backgroundOnly && performance.now() - lastScrollActivityTs < 160) {
+        setTimeout(scheduleNext, 120);
         return;
       }
       while (qIdx < urls.length) {
@@ -1525,22 +1531,20 @@
     ensurePortfolioIndexes();
     const items = itemsByFolderMap.get(folderId) || [];
     if (!items.length) return;
-    const immediateCount = urgent ? 12 : isMobileViewport() ? 8 : 10;
-    const deferred = [];
+    const queue = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if (i < immediateCount) {
-        if (item.imageUrl) prewarmThumbUrl(item.imageUrl, null, true);
-      } else {
-        if (item.imageUrl) deferred.push(item.imageUrl);
-      }
+      if (item.imageUrl) queue.push(item.imageUrl);
       if (Array.isArray(item.albumSlides)) {
         const extra = item.albumSlides.slice(1, 5);
-        for (let j = 0; j < extra.length; j++) deferred.push(extra[j]);
+        for (let j = 0; j < extra.length; j++) queue.push(extra[j]);
       }
     }
-    if (deferred.length && !isConstrainedNetwork()) {
-      prewarmThumbQueue(deferred, isMobileViewport() ? 3 : 4, false);
+    if (queue.length && !isConstrainedNetwork()) {
+      const concurrency = urgent
+        ? (isMobileViewport() ? 3 : 4)
+        : (isMobileViewport() ? 2 : 3);
+      prewarmThumbQueue(queue, concurrency, false);
     }
   }
 
@@ -1550,7 +1554,7 @@
     const isContain = item.wideContain || fmt.fit === 'contain';
     const lowPriorityLimit = gridCols === 2 ? 6 : 12;
     const isImmediate = idx < lowPriorityLimit;
-    const loadingAttr = isImmediate ? ' fetchpriority="high"' : '';
+    const loadingAttr = isImmediate ? ' fetchpriority="high"' : ' loading="lazy"';
     const safeTitle = escapeFolderHtml(item.title);
     const previewMedia = item.imageUrl
       ? `<img src="${toPortfolioThumbUrl(item.imageUrl)}" alt="${safeTitle}" class="${isContain ? 'wide-banner-showcase' : ''}" draggable="false" decoding="async"${loadingAttr} />`
@@ -1659,7 +1663,7 @@
   function renderPortfolioItems() {
     if (!portfolioGrid) return;
     disconnectPortfolioBatchObserver();
-    rebuildPortfolioIndexes();
+    ensurePortfolioIndexes();
 
     const items = getVisibleItems();
     const activeFolder = activeFolderId ? FOLDER_MAP[activeFolderId] : null;
@@ -1912,7 +1916,7 @@
       portfolioDrawer.setAttribute('aria-hidden', 'true');
       portfolioDrawer.inert = true;
 
-      const H = portfolioDrawer.offsetHeight;
+      const H = curMinH > 0 ? portfolioDrawer.offsetHeight : rawOldH;
       const finalizeClose = () => {
         if (token !== folderSwitchToken || activeFolderId !== null) return;
         for (let i = 0; i < activePortfolioAnims.length; i++) {
@@ -2330,10 +2334,12 @@
     img.decoding = 'async';
     if ('fetchPriority' in img) img.fetchPriority = 'low';
     const finish = () => {
-      modalDecodedCache.set(url, img);
-      if (modalDecodedCache.size > MAX_MODAL_DECODED_CACHE) {
-        const oldestKey = modalDecodedCache.keys().next().value;
-        modalDecodedCache.delete(oldestKey);
+      if (img.naturalWidth > 0) {
+        modalDecodedCache.set(url, img);
+        if (modalDecodedCache.size > MAX_MODAL_DECODED_CACHE) {
+          const oldestKey = modalDecodedCache.keys().next().value;
+          modalDecodedCache.delete(oldestKey);
+        }
       }
       if (typeof onDone === 'function') onDone();
     };
@@ -2618,9 +2624,10 @@
     const token = ++modalSlideToken;
 
     const existingLayers = Array.from(modalArtworkSlot.querySelectorAll('.modal-slide-layer'));
-    const outgoingLayer = existingLayers[existingLayers.length - 1] || null;
-    for (let i = 0; i < existingLayers.length - 1; i++) {
-      existingLayers[i].remove();
+    const activeLayers = existingLayers.filter((el) => el.classList.contains('is-active'));
+    const outgoingLayer = activeLayers[activeLayers.length - 1] || existingLayers[existingLayers.length - 1] || null;
+    for (let i = 0; i < existingLayers.length; i++) {
+      if (existingLayers[i] !== outgoingLayer) existingLayers[i].remove();
     }
 
     activeModalCase = item;
@@ -3266,14 +3273,14 @@
     }
     const start = performance.now();
     function tick(now) {
-      if (now - lastFloatSyncTs >= 32) {
+      if (!document.hidden && now - lastFloatSyncTs >= 64) {
         updateReviewsToggleFloat();
       }
       if (now - start < durationMs) {
         reviewsFloatTransitionRaf = requestAnimationFrame(tick);
       } else {
         reviewsFloatTransitionRaf = null;
-        updateReviewsToggleFloat();
+        if (!document.hidden) updateReviewsToggleFloat();
         if (typeof onComplete === 'function') onComplete();
       }
     }
@@ -3351,7 +3358,6 @@
       if (!extraReviewsRendered) {
         ensureExtraReviewsRendered();
       }
-      cachedReviewsBtnHeight = reviewsToggleBtn.offsetHeight || 50;
       reviewsFloatActive = true;
       reviewsDrawer.inert = false;
       reviewsDrawer.classList.add('is-open');
@@ -3361,6 +3367,7 @@
       if (reviewsToggleLabel) reviewsToggleLabel.textContent = 'Свернуть отзывы';
 
       const H = reviewsDrawer.offsetHeight;
+      cachedReviewsBtnHeight = reviewsToggleBtn.offsetHeight || 50;
       if (H <= 1 || !canUseWaapi(reviewsDrawerMask)) {
         reviewsDrawer.classList.add('is-settled');
         updateReviewsToggleFloat();
@@ -3643,9 +3650,10 @@
     const token = ++reviewSlideToken;
 
     const existingLayers = Array.from(reviewModalStage.querySelectorAll('.review-slide-layer'));
-    const outgoingLayer = existingLayers[existingLayers.length - 1] || null;
-    for (let i = 0; i < existingLayers.length - 1; i++) {
-      existingLayers[i].remove();
+    const activeLayers = existingLayers.filter((el) => el.classList.contains('is-active'));
+    const outgoingLayer = activeLayers[activeLayers.length - 1] || existingLayers[existingLayers.length - 1] || null;
+    for (let i = 0; i < existingLayers.length; i++) {
+      if (existingLayers[i] !== outgoingLayer) existingLayers[i].remove();
     }
 
     activeReviewIndex = nextIndex;
@@ -4103,6 +4111,12 @@
       lastValue: -1
     }));
     if (!counterItems.length) return;
+    if (cachedReducedMotion) {
+      for (let i = 0; i < counterItems.length; i++) {
+        counterItems[i].el.textContent = String(counterItems[i].target);
+      }
+      return;
+    }
 
     setTimeout(() => {
       const start = performance.now();
@@ -4290,6 +4304,10 @@
     const factor = diff >= 0 ? 0.055 : 0.048;
     const alpha = 1 - Math.pow(1 - factor, dt);
     currentBelowHeroPull += diff * alpha;
+
+    if (spotlightRafId !== null) {
+      flushSpotlightReadOnly(now);
+    }
 
     if (Math.abs(targetBelowHeroPull - currentBelowHeroPull) < 0.08) {
       currentBelowHeroPull = targetBelowHeroPull;
@@ -4495,8 +4513,8 @@
           : [];
         const faqHeights = openFaqAns.map((ans) => ans.scrollHeight + 24);
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        refreshScrollMetrics();
         const nextFloatMode = measureReviewsToggleMode();
+        refreshScrollMetrics();
 
         // Writes
         updateBelowHeroPullTarget(scrollTop, true);
@@ -4551,12 +4569,27 @@
   let spotlightRectCache = [];
   let spotlightRectsDirty = true;
   let spotlightHoverSettleTimer = null;
+  let spotlightReadFrameId = -1;
 
-  function flushSpotlightFrame() {
-    spotlightRafId = null;
+  function flushSpotlightReadOnly(frameNow) {
     const count = activeSpotlightCards.length;
     if (!count) return;
     if (spotlightRectsDirty || spotlightRectCache.length !== count) {
+      spotlightRectCache.length = count;
+      for (let i = 0; i < count; i++) {
+        const card = activeSpotlightCards[i];
+        spotlightRectCache[i] = card && card.isConnected ? card.getBoundingClientRect() : null;
+      }
+      spotlightRectsDirty = false;
+      spotlightReadFrameId = frameNow;
+    }
+  }
+
+  function flushSpotlightFrame(frameNow) {
+    spotlightRafId = null;
+    const count = activeSpotlightCards.length;
+    if (!count) return;
+    if ((spotlightRectsDirty || spotlightRectCache.length !== count) && spotlightReadFrameId !== frameNow) {
       spotlightRectCache.length = count;
       for (let i = 0; i < count; i++) {
         const card = activeSpotlightCards[i];
@@ -4578,6 +4611,8 @@
     const target = e.target;
     if (target !== lastSpotlightRawTarget) {
       lastSpotlightRawTarget = target;
+      const prevFirst = activeSpotlightCards[0] || null;
+      const prevLen = activeSpotlightCards.length;
       activeSpotlightCards.length = 0;
       let el =
         target && typeof target.closest === 'function'
@@ -4587,12 +4622,14 @@
         activeSpotlightCards.push(el);
         el = el.parentElement ? el.parentElement.closest('.spotlight-surface') : null;
       }
-      spotlightRectsDirty = true;
-      clearTimeout(spotlightHoverSettleTimer);
-      if (activeSpotlightCards.length) {
-        spotlightHoverSettleTimer = setTimeout(() => {
-          spotlightRectsDirty = true;
-        }, 380);
+      if (activeSpotlightCards[0] !== prevFirst || activeSpotlightCards.length !== prevLen) {
+        spotlightRectsDirty = true;
+        clearTimeout(spotlightHoverSettleTimer);
+        if (activeSpotlightCards.length) {
+          spotlightHoverSettleTimer = setTimeout(() => {
+            spotlightRectsDirty = true;
+          }, 380);
+        }
       }
     }
     if (!activeSpotlightCards.length) return;
@@ -4854,7 +4891,7 @@
   }
 
   function schedulePostLoadPrewarm() {
-    const startDelay = isMobileViewport() ? 220 : 180;
+    const startDelay = isMobileViewport() ? 480 : 420;
     const trigger = () => setTimeout(prewarmVisibleImages, startDelay);
     if (document.readyState !== 'loading') {
       trigger();
@@ -4921,8 +4958,7 @@
   function triggerSmoothReload() {
     if (isPageLeaving) return;
     isPageLeaving = true;
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+    if (cachedReducedMotion) {
       window.location.reload();
       return;
     }
@@ -4958,6 +4994,9 @@
 
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
+    if (modal?.classList.contains('open')) closeCaseModal();
+    if (reviewModal?.classList.contains('open')) closeReviewModal();
+    if (contactsModal?.classList.contains('open')) closeContactsModal();
     resetScrollToTop();
     onScroll(true);
     revealPage();

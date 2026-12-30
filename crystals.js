@@ -71,6 +71,26 @@
     return `#${h}${h}${h}`;
   });
 
+  const bgGradCache = new Map();
+  const fgGradCache = new Map();
+  function getUnitGrad(targetCtx, cache, hi, lo) {
+    const key = (hi << 8) | lo;
+    let g = cache.get(key);
+    if (!g) {
+      if (cache.size > 4096) cache.clear();
+      g = targetCtx.createLinearGradient(0, 0, 1, 0);
+      g.addColorStop(0, GRAY_HEX[hi]);
+      g.addColorStop(1, GRAY_HEX[lo]);
+      cache.set(key, g);
+    }
+    return g;
+  }
+
+  let cachedScrollY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    cachedScrollY = window.scrollY || 0;
+  }, { passive: true });
+
   const FRESNEL_LUT = new Float32Array(257);
   for (let i = 0; i <= 256; i++) {
     FRESNEL_LUT[i] = Math.pow(1 - i / 256, 2.4);
@@ -321,7 +341,7 @@
   };
 
   function normalize3Into(x, y, z, out) {
-    const len = Math.hypot(x, y, z) || 1;
+    const len = Math.sqrt(x * x + y * y + z * z) || 1;
     out[0] = x / len;
     out[1] = y / len;
     out[2] = z / len;
@@ -332,7 +352,7 @@
   const rimLightVec = [0, 0, 1];
   const halfLightVec = [0, 0, 1];
 
-  function drawCrystalMesh(targetCtx, mesh, screenX, screenY, radius, rx, ry, rz, opacity, nearGlow, keyLight, rimLight, brightnessScale, flatShade = false) {
+  function drawCrystalMesh(targetCtx, mesh, screenX, screenY, radius, rx, ry, rz, opacity, nearGlow, keyLight, rimLight, brightnessScale, flatShade = false, ctxScale = 1) {
     const vertices = mesh.vertices;
     const transformed = mesh.transformed;
     const projected = mesh.projected;
@@ -388,7 +408,7 @@
       const rawNx = uy * vz - uz * vy;
       const rawNy = uz * vx - ux * vz;
       const rawNz = ux * vy - uy * vx;
-      const invLen = 1 / (Math.hypot(rawNx, rawNy, rawNz) || 1);
+      const invLen = 1 / (Math.sqrt(rawNx * rawNx + rawNy * rawNy + rawNz * rawNz) || 1);
 
       const slot = facePool[f];
       slot.pa = pa;
@@ -448,15 +468,17 @@
       targetCtx.globalAlpha = opacity;
       if (flatShade) {
         targetCtx.fillStyle = GRAY_HEX[Math.max(4, Math.min(255, Math.round(lum * 0.72 + 5 * brightnessScale)))];
+        targetCtx.fill();
       } else {
-        const grad = targetCtx.createLinearGradient(face.pa[0], face.pa[1], face.pc[0], face.pc[1]);
         const hi = Math.max(0, Math.min(255, Math.round(lum + 18 * brightnessScale)));
         const lo = Math.max(3, Math.min(255, Math.round(lum * 0.37)));
-        grad.addColorStop(0, GRAY_HEX[hi]);
-        grad.addColorStop(1, GRAY_HEX[lo]);
-        targetCtx.fillStyle = grad;
+        const ex = face.pc[0] - face.pa[0];
+        const ey = face.pc[1] - face.pa[1];
+        targetCtx.fillStyle = getUnitGrad(targetCtx, targetCtx === ctx ? bgGradCache : fgGradCache, hi, lo);
+        targetCtx.setTransform(ctxScale * ex, ctxScale * ey, -ctxScale * ey, ctxScale * ex, ctxScale * face.pa[0], ctxScale * face.pa[1]);
+        targetCtx.fill();
+        targetCtx.setTransform(ctxScale, 0, 0, ctxScale, 0, 0);
       }
-      targetCtx.fill();
 
       const edgeAlpha = Math.min(0.60, (0.075 + fresnel * 0.23 + specSharp * 0.42 + nearGlow * 0.10) * opacity * brightnessScale);
       targetCtx.globalAlpha = edgeAlpha;
@@ -466,6 +488,7 @@
   }
 
   let lastTime = performance.now();
+  let animTime = 0;
   let crystalRafId = null;
   let isExternallyPaused = false;
   let needsFullBgClear = true;
@@ -498,6 +521,7 @@
     // Native VSync frame delta (supports 60Hz, 90Hz, 120Hz, 144Hz, 165Hz, 240Hz+ seamlessly)
     const dt = Math.min(Math.max((now - lastTime) / 16.667, 0.02), 2.0);
     lastTime = now;
+    animTime += dt * 16.667;
 
     if (needsFullBgClear) {
       ctx.clearRect(0, 0, width, height);
@@ -539,7 +563,7 @@
     // +10% physical mass & inertia across all screen sizes and refresh rates
     const INV_MASS = 1 / 1.1;
 
-    const rawScroll = window.scrollY || 0;
+    const rawScroll = cachedScrollY;
     const diffY = rawScroll - scrollState.smoothY;
     const maxStep = 26 * scaleFactor * dt;
     const scrollLerp = 1 - Math.pow(1 - 0.075, dt);
@@ -592,7 +616,7 @@
       const scrollSpin = Math.max(-maxScrollSpin, Math.min(maxScrollSpin, normScrollVel * (0.0014 * bgInvMass) * bgDepth));
       c.rx += (c.srx * bgInvMass + scrollSpin + c.impulseRx) * dt;
       c.ry += (c.sry * bgInvMass + scrollSpin * 0.82 + c.impulseRy) * dt;
-      c.rz += (Math.sin(now * 0.00042 + c.phase) * (0.0007 * bgInvMass) + scrollSpin * 0.32) * dt;
+      c.rz += (Math.sin(animTime * 0.00042 + c.phase) * (0.0007 * bgInvMass) + scrollSpin * 0.32) * dt;
 
       c.impulseRx *= dampRot;
       c.impulseRy *= dampRot;
@@ -604,8 +628,8 @@
       const baseY = ay * cycleHeight;
       const wrappedY = ((baseY - unifiedScrollOffset) % cycleHeight + cycleHeight) % cycleHeight - wrapMargin;
 
-      const floatX = Math.sin(now * 0.00072 + c.phase) * 10 * scaleFactor * bgDepth;
-      const floatY = Math.cos(now * 0.00060 + c.phase * 1.3) * 12 * scaleFactor * bgDepth;
+      const floatX = Math.sin(animTime * 0.00072 + c.phase) * 10 * scaleFactor * bgDepth;
+      const floatY = Math.cos(animTime * 0.00060 + c.phase * 1.3) * 12 * scaleFactor * bgDepth;
       const cursorShiftX = isMobile
         ? -pointer.nx * 14 * scaleFactor * bgDepth * bgMassRatio
         : -pointer.nx * 30 * scaleFactor * c.depth;
@@ -620,7 +644,7 @@
       if (shockwave.strength > 0.02) {
         const dx = screenX - shockwave.x;
         const dy = screenY - shockwave.y;
-        const dist = Math.hypot(dx, dy);
+        const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < shockwaveRadius) {
           const factor = (1 - dist / shockwaveRadius) * shockwave.strength;
           const dirX = dist < 12 * scaleFactor ? 0.65 : dx / (dist + 24 * scaleFactor);
@@ -646,13 +670,13 @@
 
       const dxPtr = (screenX - pointer.x) / Math.max(width, 1);
       const dyPtr = (screenY - pointer.y) / Math.max(height, 1);
-      const distPtr = Math.hypot(dxPtr, dyPtr);
+      const distPtr = Math.sqrt(dxPtr * dxPtr + dyPtr * dyPtr);
       const nearGlow = isMobile
         ? Math.max(0, 1 - distPtr * 2.2) * touchGlow * 0.85
         : Math.max(0, 1 - distPtr * 2.6);
 
       // Record exact bounding box of this crystal (+ elongated tips + aura + stroke margin) for next frame dirty-rect clear
-      const dirtyHalf = Math.ceil(radius * 2.25) + 8;
+      const dirtyHalf = Math.ceil(radius * 2.4) + 8;
       const dBase = nextDirtyCount * 4;
       nextDirtyRects[dBase] = Math.floor(screenX - dirtyHalf);
       nextDirtyRects[dBase + 1] = Math.floor(screenY - dirtyHalf);
@@ -674,7 +698,8 @@
         keyLight,
         rimLight,
         (c.brightness || 0.54) * (isMobile ? 0.95 * (c.mobileBrightnessMul || 1) : 1),
-        isMobile
+        isMobile,
+        dpr
       );
     }
 
@@ -710,8 +735,8 @@
         heroFgCrystal.offsetX *= Math.pow(0.95, dt);
         heroFgCrystal.offsetY *= Math.pow(0.95, dt);
 
-        const fgBobX = (Math.sin(now * 0.0011) * 6 + pointer.nx * 14) * scaleFactor;
-        const fgBobY = (Math.cos(now * 0.0009) * 7 + pointer.ny * 11) * scaleFactor;
+        const fgBobX = (Math.sin(animTime * 0.0011) * 6 + pointer.nx * 14) * scaleFactor;
+        const fgBobY = (Math.cos(animTime * 0.0009) * 7 + pointer.ny * 11) * scaleFactor;
 
         const localX = fgWidth * 0.5 + fgBobX + heroFgCrystal.offsetX;
         const localY = fgHeight * 0.5 + fgBobY + heroFgCrystal.offsetY;
@@ -726,7 +751,7 @@
         if (shockwave.strength > 0.02) {
           const dx = fgScreenX - shockwave.x;
           const dy = fgScreenY - shockwave.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < shockwaveRadius) {
             const factor = (1 - dist / shockwaveRadius) * shockwave.strength;
             const dirX = dist < 16 * scaleFactor ? 0.58 : dx / (dist + 30 * scaleFactor);
@@ -740,7 +765,9 @@
           }
         }
 
-        const distToPtr = Math.hypot(fgScreenX - pointer.x, fgScreenY - pointer.y);
+        const dxFgPtr = fgScreenX - pointer.x;
+        const dyFgPtr = fgScreenY - pointer.y;
+        const distToPtr = Math.sqrt(dxFgPtr * dxFgPtr + dyFgPtr * dyFgPtr);
         const fgNearGlow = 0.44 + Math.max(0, 1 - distToPtr / (260 * scaleFactor)) * 0.42;
 
         const fgShadowRadius = fgWidth * 0.25;
@@ -757,22 +784,25 @@
           fgRadius,
           heroFgCrystal.rx + (isMobile ? pointer.ny * 0.24 : pointer.ny * 0.32),
           heroFgCrystal.ry + (isMobile ? pointer.nx * 0.28 : pointer.nx * 0.38),
-          heroFgCrystal.rz + Math.sin(now * 0.0006) * 0.12,
+          heroFgCrystal.rz + Math.sin(animTime * 0.0006) * 0.12,
           isMobile ? 0.91 : 0.94,
           isMobile ? (0.42 + Math.max(0, 1 - distToPtr / 220) * touchGlow * 0.40) : fgNearGlow,
           keyLight,
           rimLight,
-          isMobile ? 1.02 : 1.06
+          isMobile ? 1.02 : 1.06,
+          false,
+          fgDpr
         );
       }
     }
   }
 
+  const coarsePointerMQ = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
   let resizeRafId = null;
   window.addEventListener('resize', () => {
     const nextW = window.innerWidth;
-    if (nextW <= 820 && nextW === width) {
-      // Mobile browser address-bar height resize during scroll: never reallocate GPU buffer or shift cycleHeight
+    if ((nextW <= 820 || (coarsePointerMQ && coarsePointerMQ.matches)) && nextW === width) {
+      // Mobile browser address-bar height resize during scroll (portrait & landscape): never reallocate GPU buffer or shift cycleHeight
       return;
     }
     if (resizeRafId) return;
@@ -884,7 +914,7 @@
   ].join(', ');
 
   function isDirectHitOnHeroFgCrystal(clientX, clientY, targetEl) {
-    if (!fgCanvas || (window.scrollY || 0) >= height * 1.1) return false;
+    if (!fgCanvas || cachedScrollY >= height * 1.1) return false;
     if (isAnyModalOpen()) return false;
     if (targetEl && targetEl.closest && targetEl.closest('.site-header, .btn, a')) return false;
     const dist = Math.hypot(clientX - heroFgCrystal.lastScreenX, clientY - heroFgCrystal.lastScreenY);

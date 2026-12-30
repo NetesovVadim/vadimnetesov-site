@@ -235,6 +235,7 @@ body.cursor-active .cursor-ambient-light {
   mix-blend-mode: difference;
   pointer-events: none;
   z-index: 9999;
+  contain: strict;
   opacity: 0;
   transform: translate3d(-100px, -100px, 0);
   transition: opacity 0.18s ease;
@@ -253,7 +254,7 @@ body.cursor-active .cursor-ambient-light {
 
 body.cursor-active .cursor-ring {
   opacity: 1;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 body.cursor-active .cursor-ring::after {
@@ -401,6 +402,7 @@ body.page-leaving .site-wrapper {
   opacity: 0;
   transition: opacity 0.26s ease;
   pointer-events: none;
+  contain: layout style paint;
   z-index: 0;
 }
 
@@ -415,6 +417,7 @@ body.page-leaving .site-wrapper {
 
 .spotlight-surface:hover::before {
   opacity: 1;
+  will-change: opacity;
 }
 
 /* ==========================================================================
@@ -468,6 +471,7 @@ body.page-leaving .site-header {
   gap: 18px;
   height: 66px;
   padding: 0 14px;
+  contain: layout style;
   background: rgba(12, 12, 12, 0.62);
   backdrop-filter: blur(28px) saturate(140%);
   -webkit-backdrop-filter: blur(28px) saturate(140%);
@@ -681,6 +685,7 @@ body.page-leaving .site-header {
   height: 264px;
   z-index: 4;
   pointer-events: none;
+  contain: strict;
 }
 
 .hero-cta-row {
@@ -1313,6 +1318,7 @@ body.page-leaving .site-header {
   bottom: 26px;
   transform: translate3d(-50%, 0, 0);
   z-index: 90;
+  contain: layout style;
   display: inline-flex;
   opacity: 0;
   visibility: hidden;
@@ -1438,19 +1444,13 @@ body.page-leaving .site-header {
   display: block;
 }
 
-.review-card .reviewer-avatar img,
-.review-card .review-text,
-.review-card .reviewer-name {
+.review-card .review-card-top {
   filter: grayscale(100%);
   transition: filter 0.35s var(--ease-silky);
 }
 
-.review-card:hover .reviewer-avatar img,
-.review-card:focus-visible .reviewer-avatar img,
-.review-card:hover .review-text,
-.review-card:focus-visible .review-text,
-.review-card:hover .reviewer-name,
-.review-card:focus-visible .reviewer-name {
+.review-card:hover .review-card-top,
+.review-card:focus-visible .review-card-top {
   filter: grayscale(0%);
 }
 
@@ -1549,8 +1549,7 @@ body.page-leaving .site-header {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  filter: grayscale(100%);
-  transition: filter 0.35s var(--ease-silky), color 0.34s var(--ease-silky);
+  transition: color 0.34s var(--ease-silky);
 }
 
 .review-card:hover .review-card-reply,
@@ -1568,7 +1567,6 @@ body.page-leaving .site-header {
 
 .review-card:hover .review-card-reply-text,
 .review-card:focus-visible .review-card-reply-text {
-  filter: grayscale(0%);
   color: #d8d8d8;
 }
 
@@ -1942,6 +1940,7 @@ body.page-leaving .site-header {
   position: fixed;
   inset: 0;
   z-index: 200;
+  contain: strict;
   background: rgba(0, 0, 0, 0.88);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
@@ -2545,6 +2544,7 @@ body.page-leaving .site-header {
   bottom: 28px;
   right: 28px;
   z-index: 300;
+  contain: layout style;
   padding: 14px 22px;
   border-radius: 14px;
   background: #f5f5f5;
@@ -2629,6 +2629,13 @@ body.page-leaving .site-header {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgba(14, 14, 14, 0.88);
+  }
+
+  .reviews-toggle-btn--floating,
+  .reviews-toggle-btn[aria-expanded="true"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(14, 14, 14, 0.90);
   }
 
   .reveal,
@@ -3186,6 +3193,27 @@ body.page-leaving .site-header {
     box-shadow: 0 6px 16px rgba(255, 255, 255, 0.10);
   }
 
+  .contact-action-tag {
+    position: relative;
+  }
+
+  .contact-action-tag::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: rgba(var(--brand-rgb), 0.25);
+    border: 1px solid rgba(var(--brand-rgb), 0.56);
+  }
+
+  .contact-plaque--copy .contact-action-tag::before {
+    background: rgba(255, 255, 255, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+  }
+
   /* Start flowing shimmer ONLY when user scrolls to #contacts OR opens #contacts-modal */
   #contacts.is-shimmer-active .contact-plaque,
   #contacts-modal.open .contact-plaque {
@@ -3204,23 +3232,17 @@ body.page-leaving .site-header {
     animation: mobileContactIconOpacityWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
   }
 
-  #contacts.is-shimmer-active .contact-plaque--vk .contact-action-tag,
-  #contacts.is-shimmer-active .contact-plaque--tg .contact-action-tag,
-  #contacts-modal.open .contact-plaque--vk .contact-action-tag,
-  #contacts-modal.open .contact-plaque--tg .contact-action-tag {
-    animation: mobileContactTagWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
-  }
-
-  #contacts.is-shimmer-active .contact-plaque--copy .contact-action-tag,
-  #contacts-modal.open .contact-plaque--copy .contact-action-tag {
-    animation: mobileContactCopyTagWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
+  #contacts.is-shimmer-active .contact-action-tag::before,
+  #contacts-modal.open .contact-action-tag::before {
+    will-change: opacity;
+    animation: mobileContactIconOpacityWave 10.5s cubic-bezier(0.37, 0, 0.63, 1) var(--shimmer-delay) infinite;
   }
 
   /* Pause background #contacts shimmer while #contacts-modal is open */
-  body:has(#contacts-modal.open) #contacts .contact-plaque,
-  body:has(#contacts-modal.open) #contacts .contact-plaque::after,
-  body:has(#contacts-modal.open) #contacts .contact-icon-badge::before,
-  body:has(#contacts-modal.open) #contacts .contact-action-tag {
+  body:has(> #contacts-modal.open) #contacts .contact-plaque,
+  body:has(> #contacts-modal.open) #contacts .contact-plaque::after,
+  body:has(> #contacts-modal.open) #contacts .contact-icon-badge::before,
+  body:has(> #contacts-modal.open) #contacts .contact-action-tag::before {
     animation-play-state: paused;
   }
 
@@ -3657,10 +3679,7 @@ body.page-leaving .site-header {
     transform: scale(1.05);
   }
 
-  .review-card .reviewer-avatar img,
-  .review-card .review-text,
-  .review-card .reviewer-name,
-  .review-card .review-card-reply-text {
+  .review-card .review-card-top {
     filter: none;
   }
 
@@ -3726,48 +3745,13 @@ body.page-leaving .site-header {
   }
 }
 
-@keyframes mobileContactTagWave {
-  0%, 54%, 100% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.10);
-    color: #f0f0f0;
-  }
-  16%, 41% {
-    background: rgba(var(--brand-rgb), 0.14);
-    border-color: rgba(var(--brand-rgb), 0.34);
-    color: #f8f8f8;
-  }
-  28% {
-    background: rgba(var(--brand-rgb), 0.25);
-    border-color: rgba(var(--brand-rgb), 0.56);
-    color: #ffffff;
-  }
-}
-
-@keyframes mobileContactCopyTagWave {
-  0%, 54%, 100% {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.10);
-    color: #f0f0f0;
-  }
-  16%, 41% {
-    background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #f8f8f8;
-  }
-  28% {
-    background: rgba(255, 255, 255, 0.17);
-    border-color: rgba(255, 255, 255, 0.34);
-    color: #ffffff;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .contact-plaque,
   .contact-plaque::after,
   .contact-plaque .contact-icon-badge,
   .contact-plaque .contact-icon-badge::before,
-  .contact-plaque .contact-action-tag {
+  .contact-plaque .contact-action-tag,
+  .contact-plaque .contact-action-tag::before {
     animation: none !important;
   }
 }
